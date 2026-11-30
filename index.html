@@ -55,6 +55,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-o
 .limit input{width:120px;min-height:44px;padding:0 12px;font:500 16px Inter,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px}
 .bar{flex:1 1 200px;height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--mint);border-radius:5px;transition:width .2s}
+.lnote{flex-basis:100%;margin:0;color:var(--sub);font-size:13.5px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.presets{display:inline-flex;gap:6px}
+.presets button{min-height:32px;padding:0 12px;font-size:13px}
 #remain{font-size:14px;color:var(--sub);white-space:nowrap}
 #remain.over{color:#d93025;font-weight:700}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(8px);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
@@ -107,6 +110,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-o
       <input id="lim" type="number" min="0" inputmode="numeric" placeholder="不限">
       <div class="bar"><i id="fill"></i></div>
       <span id="remain">設定上限後顯示剩餘字數</span>
+      <p class="lnote">Kahoot 字數限制：題目 120 字、選項 75 字<span class="presets"><button type="button" data-n="120">套用 120</button><button type="button" data-n="75">套用 75</button></span></p>
     </div>
   </section>
 </main>
@@ -179,6 +183,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-o
   });
   txt.addEventListener('input', count);
   lim.addEventListener('input', count);
+  document.querySelectorAll('.presets button').forEach(b => b.addEventListener('click', () => { lim.value = b.dataset.n; count(); }));
   try { const v = localStorage.getItem('wc-lim'); if (v) lim.value = v; } catch (e) {}
   count();
 }
