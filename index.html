@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>字數計算機</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%271%27 y=%271%27 width=%2714%27 height=%2714%27 rx=%273%27 fill=%27%23e21b3c%27/%3E%3Crect x=%2717%27 y=%271%27 width=%2714%27 height=%2714%27 rx=%273%27 fill=%27%231368ce%27/%3E%3Crect x=%271%27 y=%2717%27 width=%2714%27 height=%2714%27 rx=%273%27 fill=%27%23d89e00%27/%3E%3Crect x=%2717%27 y=%2717%27 width=%2714%27 height=%2714%27 rx=%273%27 fill=%27%2326890c%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
@@ -61,6 +62,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-o
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-row:auto}}
 @media(max-width:600px){.editor{padding:16px}textarea{min-height:200px;font-size:16px}.ebot{flex-direction:column;align-items:flex-start}.stat{padding:16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.site-foot{text-align:center;color:var(--sub);font:500 13px Inter,"Noto Sans TC",sans-serif;padding:8px 16px 32px}
 </style>
 </head>
 <body>
@@ -108,6 +110,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-o
     </div>
   </section>
 </main>
+<footer class="site-foot">© 2026 skyeva</footer>
 <div class="toast" id="toast"></div>
 <script>
 {
