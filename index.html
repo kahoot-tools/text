@@ -77,8 +77,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-o
 
   <section class="card editor">
     <div class="etop"><b>文字內容</b><small id="mini">0 個字元</small></div>
-    <textarea id="txt" aria-label="輸入文字" placeholder="在這裡貼上或輸入文字…">In 1906,  Angle collaborated with surgeon Vilray Blair to perform the first mandibular ostectomy (the "St. Louis Operation"). Who was the patient that underwent this historic first orthognathic surgery?
-1906 年，Angle請外科醫師 Vilray Blair 進行了歷史上第一次下顎骨切除術（St. Louis Operation）。請問這位接受史上首次正顎手術的患者是誰？</textarea>
+    <textarea id="txt" aria-label="輸入文字" placeholder="在這裡貼上或輸入文字…"></textarea>
     <div class="ebot">
       <div class="tools">
         <button id="clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>清空</button>
@@ -159,7 +158,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-o
       f.style.width = Math.min(100, total / max * 100) + '%';
       f.style.background = left < 0 ? '#d93025' : '';
     } else { r.textContent = '設定上限後顯示剩餘字數'; r.className = ''; f.style.width = '0'; }
-    try { localStorage.setItem('wc-lim', lim.value); } catch (e) {}
   };
 
   let tt;
@@ -184,7 +182,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-o
   txt.addEventListener('input', count);
   lim.addEventListener('input', count);
   document.querySelectorAll('.presets button').forEach(b => b.addEventListener('click', () => { lim.value = b.dataset.n; count(); }));
-  try { const v = localStorage.getItem('wc-lim'); if (v) lim.value = v; } catch (e) {}
   count();
 }
 </script>
