@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>字數計算機</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* VOICE: 乾淨、安靜的工具頁，像一張排得很整齊的計價單
+   IDEA: 稿紙卡片＋下方一排統計卡，主卡用深色凸顯「字元數」
+   PICTURE: 輸入框本身與深色主數字卡
+   COLOUR and TYPE: 白底、黑墨、一點薄荷綠點綴；Noto Sans TC 標題、Inter 數字
+   LAYOUT: 置中標題 → 文字卡 → 統計卡格線；600px 以下兩欄、主卡滿版 */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f8,#0d0e0f);--card:light-dark(#ffffff,#17191b);--soft:light-dark(#f0f2f3,#1e2123);--ink:light-dark(#111314,#eef0ef);--sub:light-dark(#6a7176,#9ca4a8);--line:light-dark(#e3e6e8,#2a2e31);--hero:light-dark(#111314,#f1f3f2);--heroink:light-dark(#ffffff,#111314);--mint:#3ddc8c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1080px;margin:0 auto;padding:clamp(32px,6vw,72px) max(4vw,16px) 48px}
+header{text-align:center;margin-bottom:clamp(24px,4vw,40px)}
+h1{font:900 clamp(36px,6vw,52px)/1.05 "Noto Sans TC",sans-serif;margin:0 0 14px;letter-spacing:.02em}
+h1 span{color:var(--mint)}
+.lead{color:var(--sub);margin:0 auto;max-width:620px;font-size:16px;text-wrap:balance}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.05)}
+.editor{padding:20px 22px 16px}
+.etop{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.etop b{font-size:15px;font-weight:700}
+.etop small{color:var(--sub);font:500 13px Inter,sans-serif;white-space:nowrap}
+textarea{display:block;width:100%;min-height:260px;resize:vertical;padding:4px 0;font:17px/1.85 "Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:transparent;border:0;outline:0}
+.ebot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:14px;margin-top:8px}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 16px;font:500 15px "Noto Sans TC",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;cursor:pointer;transition:border-color .15s,background .15s}
+button:hover{border-color:var(--ink)}
+button svg{width:17px;height:17px;flex:none}
+button.accent{background:light-dark(#e3f8ec,#163a28);color:light-dark(#0f6b3e,#9ff0c4);border-color:light-dark(#b9ecd0,#25593e);font-weight:700}
+button.accent:hover{background:light-dark(#d2f3e1,#1c4831);border-color:light-dark(#0f6b3e,#9ff0c4)}
+button.primary{background:var(--ink);color:var(--card);border-color:var(--ink)}
+textarea:focus-visible{outline:none}.editor:focus-within{border-color:var(--sub)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.priv{display:flex;align-items:center;gap:6px;color:var(--sub);font-size:13px}
+.priv svg{width:14px;height:14px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:6px}
+.stat .k{color:var(--sub);font-size:14px;font-weight:500}
+.stat .v{font:700 clamp(28px,3.4vw,36px)/1.1 Inter,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.stat .v small{font:500 15px "Noto Sans TC",sans-serif;color:var(--sub);margin-left:4px}
+.hero{grid-column:span 2;grid-row:span 2;background:var(--hero);color:var(--heroink);border-color:var(--hero);justify-content:space-between;padding:24px 26px}
+.hero .k{color:inherit;opacity:.72;font-size:15px}
+.hero .v{font-size:clamp(64px,10vw,112px);font-weight:800;line-height:1;letter-spacing:-.03em}
+.hero .note{font-size:13px;opacity:.65}
+.hero .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mint);margin-right:8px;vertical-align:middle}
+.limit{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.limit label{font-weight:500;font-size:15px}
+.limit input{width:120px;min-height:44px;padding:0 12px;font:500 16px Inter,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px}
+.bar{flex:1 1 200px;height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--mint);border-radius:5px;transition:width .2s}
+#remain{font-size:14px;color:var(--sub);white-space:nowrap}
+#remain.over{color:#d93025;font-weight:700}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(8px);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-row:auto}}
+@media(max-width:600px){.editor{padding:16px}textarea{min-height:200px;font-size:16px}.ebot{flex-direction:column;align-items:flex-start}.stat{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>字數計算機</h1>
+    <p class="lead">即時統計字元數：中文、英文、數字、空格、標點符號。</p>
+  </header>
+
+  <section class="card editor">
+    <div class="etop"><b>文字內容</b><small id="mini">0 個字元</small></div>
+    <textarea id="txt" aria-label="輸入文字" placeholder="在這裡貼上或輸入文字…">In 1906,  Angle collaborated with surgeon Vilray Blair to perform the first mandibular ostectomy (the "St. Louis Operation"). Who was the patient that underwent this historic first orthognathic surgery?
+1906 年，Angle請外科醫師 Vilray Blair 進行了歷史上第一次下顎骨切除術（St. Louis Operation）。請問這位接受史上首次正顎手術的患者是誰？</textarea>
+    <div class="ebot">
+      <div class="tools">
+        <button id="clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>清空</button>
+        <button id="trim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M4 12h14M4 17h8"/></svg>清除行尾空格</button>
+        <button id="tidy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M4 11h16M9 16h11M4 21h12"/></svg>段落整理＋前空格</button>
+        <button id="copy" class="primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>複製文字</button>
+        <button id="toImg" class="accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg>做成圖片</button>
+      </div>
+      <div class="priv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>文字只在瀏覽器中計算，不會上傳</div>
+    </div>
+  </section>
+
+  <section class="stats" aria-live="polite">
+    <div class="stat hero">
+      <div class="k"><span class="dot"></span>字元數（含空白）</div>
+      <div class="v" id="total">0</div>
+      <div class="note">中英文、數字、空格、符號、換行全部計入</div>
+    </div>
+    <div class="stat"><div class="k">不含空白字元</div><div class="v" id="noSpace">0</div></div>
+    <div class="stat"><div class="k">中文字數</div><div class="v" id="cjk">0</div></div>
+    <div class="stat"><div class="k">英文單字</div><div class="v" id="words">0</div></div>
+    <div class="stat"><div class="k">英文字數</div><div class="v" id="latin">0</div></div>
+    <div class="stat"><div class="k">標點與符號</div><div class="v" id="punct">0</div></div>
+    <div class="stat"><div class="k">數字</div><div class="v" id="digit">0</div></div>
+    <div class="stat"><div class="k">行數</div><div class="v" id="lines">0</div></div>
+    <div class="stat"><div class="k">段落</div><div class="v" id="paras">0</div></div>
+    <div class="stat limit">
+      <label for="lim">字數上限</label>
+      <input id="lim" type="number" min="0" inputmode="numeric" placeholder="不限">
+      <div class="bar"><i id="fill"></i></div>
+      <span id="remain">設定上限後顯示剩餘字數</span>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const txt = $('txt'), lim = $('lim');
+  const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('zh-Hant', {granularity: 'grapheme'}) : null;
+  const chars = s => seg ? Array.from(seg.segment(s), x => x.segment) : Array.from(s);
+  const reCJK = /[㐀-䶿一-鿿豈-﫿぀-ヿ가-힯\u{20000}-\u{2FA1F}]/u;
+  const reLatin = /^[A-Za-zÀ-ɏ]$/;
+  const reDigit = /^[0-9０-９]$/;
+  const reSpace = /^[ \t 　]$/;
+  const reNl = /^(\r\n|\r|\n)$/;
+  const fmt = n => n.toLocaleString('zh-TW');
+  const set = (id, n) => { $(id).textContent = fmt(n); };
+
+  const count = () => {
+    const s = txt.value;
+    const list = chars(s);
+    let nl = 0, sp = 0, cjk = 0, la = 0, dg = 0, pu = 0;
+    for (const c of list) {
+      if (reNl.test(c)) nl++;
+      else if (reSpace.test(c)) sp++;
+      else if (reCJK.test(c)) cjk++;
+      else if (reLatin.test(c)) la++;
+      else if (reDigit.test(c)) dg++;
+      else pu++;
+    }
+    const total = list.length;
+    set('total', total);
+    $('mini').textContent = fmt(total) + ' 個字元';
+    set('noSpace', total - sp - nl);
+    set('cjk', cjk); set('latin', la); set('digit', dg); set('punct', pu);
+    set('words', (s.match(/[A-Za-zÀ-ɏ]+(?:['’-][A-Za-zÀ-ɏ]+)*/g) || []).length);
+    const rows = s.split(/\r\n|\r|\n/);
+    set('lines', rows.filter(l => l.trim()).length);
+    set('paras', s.trim() ? s.trim().split(/(?:\r?\n|\r)\s*(?:\r?\n|\r)/).filter(p => p.trim()).length : 0);
+    const max = parseInt(lim.value, 10), r = $('remain'), f = $('fill');
+    if (max > 0) {
+      const left = max - total;
+      r.textContent = left >= 0 ? `還剩 ${fmt(left)} 字` : `超過 ${fmt(-left)} 字`;
+      r.className = left < 0 ? 'over' : '';
+      f.style.width = Math.min(100, total / max * 100) + '%';
+      f.style.background = left < 0 ? '#d93025' : '';
+    } else { r.textContent = '設定上限後顯示剩餘字數'; r.className = ''; f.style.width = '0'; }
+    try { localStorage.setItem('wc-lim', lim.value); } catch (e) {}
+  };
+
+  let tt;
+  const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1600); };
+  const setText = v => { txt.value = v; count(); txt.focus(); };
+
+  $('clear').addEventListener('click', () => setText(''));
+  $('trim').addEventListener('click', () => { setText(txt.value.replace(/[ \t 　]+$/gm, '')); toast('已清除行尾空格'); });
+  $('tidy').addEventListener('click', () => {
+    const paras = txt.value.split(/\r\n|\r|\n/).map(l => l.trim()).filter(Boolean);
+    setText(paras.map(p => '　　' + p).join('\n\n'));
+    toast('已整理段落並加上段首空格');
+  });
+  $('copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(txt.value); toast('已複製'); }
+    catch (e) { txt.select(); toast('請按 Ctrl+C（⌘C）複製'); }
+  });
+  $('toImg').addEventListener('click', () => {
+    try { localStorage.setItem('qimg-text', txt.value); } catch (e) {}
+    location.href = 'maker.html';
+  });
+  txt.addEventListener('input', count);
+  lim.addEventListener('input', count);
+  try { const v = localStorage.getItem('wc-lim'); if (v) lim.value = v; } catch (e) {}
+  count();
+}
+</script>
+</body>
+</html>

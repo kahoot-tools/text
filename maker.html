@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>題目圖片製作</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* VOICE: 跟字數計算機同一套，乾淨、好上手
+   IDEA: 左邊是排版控制台，右邊是一張真的畫布
+   PICTURE: 即時預覽的畫布，透明處顯示棋盤格
+   COLOUR and TYPE: 白底、黑墨、薄荷綠點綴；Noto Sans TC 介面、Inter 數字
+   LAYOUT: 寬螢幕左控制右預覽；860px 以下改為預覽在上、控制在下 */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f8,#0d0e0f);--card:light-dark(#ffffff,#17191b);--soft:light-dark(#f0f2f3,#1e2123);--ink:light-dark(#111314,#eef0ef);--sub:light-dark(#6a7176,#9ca4a8);--line:light-dark(#e3e6e8,#2a2e31);--mint:#3ddc8c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(28px,5vw,60px) max(4vw,16px) 48px}
+header{text-align:center;margin-bottom:clamp(20px,3vw,32px)}
+h1{font:900 clamp(32px,5vw,48px)/1.05 "Noto Sans TC",sans-serif;margin:0 0 12px;letter-spacing:.02em}
+.lead{color:var(--sub);margin:0}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--sub);font-size:14px;text-decoration:none;margin-bottom:14px}
+.back:hover{color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.05)}
+.panel{padding:20px;display:flex;flex-direction:column;gap:18px}
+.sec b{display:block;font-size:14px;font-weight:700;margin-bottom:8px}
+textarea{display:block;width:100%;min-height:170px;resize:vertical;padding:12px 14px;font:16px/1.75 "Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--sub);font:500 14px "Noto Sans TC",sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.seg button svg{width:18px;height:18px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row label{font-size:14px;color:var(--sub);min-width:4.5em}
+input[type=range]{flex:1;accent-color:var(--ink);min-height:32px}
+.num{font:600 14px Inter,sans-serif;width:3.5em;text-align:right;font-variant-numeric:tabular-nums}
+select{flex:1;min-height:44px;padding:0 12px;font:16px "Noto Sans TC",sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px}
+input[type=color]{width:44px;height:44px;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--soft);cursor:pointer}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 16px;font:500 15px "Noto Sans TC",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--ink)}
+.btn svg{width:17px;height:17px}
+.btn.primary{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.hint{font-size:12.5px;color:var(--sub);margin:6px 0 0}
+input[type=file]{display:none}
+.box{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--card)}
+.box .sub{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.box .sub[hidden]{display:none}
+.hex{font:500 14px Inter,sans-serif;color:var(--sub)}
+canvas.over{outline:4px solid #e5372b;outline-offset:3px}
+.warn{color:#e5372b;font-size:13.5px;font-weight:700;display:inline-flex;margin-left:10px;align-items:center;gap:6px}
+.warn[hidden]{display:none}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.btn:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.stage{padding:18px;position:sticky;top:16px}
+.canvasbox{display:flex;align-items:center;justify-content:center;background:var(--soft);border-radius:14px;padding:clamp(12px,2vw,24px);min-height:300px}
+canvas{display:block;max-width:100%;max-height:70vh;width:auto;height:auto;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.12);background-color:#fff;background-image:linear-gradient(45deg,#d9dde0 25%,transparent 25%),linear-gradient(-45deg,#d9dde0 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#d9dde0 75%),linear-gradient(-45deg,transparent 75%,#d9dde0 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
+.stagebar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}
+.size{color:var(--sub);font:500 13px Inter,sans-serif}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(8px);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:9}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.stage{position:static;order:-1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <a class="back" href="index.html">← 回字數計算機</a>
+    <h1>題目圖片製作</h1>
+    <p class="lead">輸入題目文字，調整版面與背景，一鍵下載成圖片。</p>
+  </header>
+
+  <div class="grid">
+    <section class="card panel">
+      <div class="sec">
+        <b>文字內容</b>
+        <textarea id="txt" aria-label="文字內容" placeholder="在這裡輸入題目，按 Enter 可手動換行…">1906 年，Angle 請外科醫師 Vilray Blair 進行了歷史上第一次下顎骨切除術（St. Louis Operation）。
+請問這位接受史上首次正顎手術的患者是誰？</textarea>
+      </div>
+
+      <div class="sec">
+        <b>對齊</b>
+        <div class="seg" id="align">
+          <button data-v="left" aria-pressed="true" aria-label="靠左"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 11h10M4 16h16M4 21h10"/></svg>靠左</button>
+          <button data-v="center" aria-pressed="false" aria-label="置中"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 11h10M4 16h16M7 21h10"/></svg>置中</button>
+          <button data-v="right" aria-pressed="false" aria-label="靠右"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M10 11h10M4 16h16M10 21h10"/></svg>靠右</button>
+        </div>
+        <div class="seg" id="valign" style="margin-top:8px">
+          <button data-v="top" aria-pressed="false">置頂</button>
+          <button data-v="middle" aria-pressed="true">垂直置中</button>
+          <button data-v="bottom" aria-pressed="false">置底</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <b>文字樣式</b>
+        <div class="row"><label for="font">字體</label><select id="font"></select></div>
+        <div class="row" style="margin-top:10px"><label for="size">大小</label><input id="size" type="range" min="16" max="200" value="64"><span class="num" id="sizeV">64</span></div>
+        <div class="row"><label for="lh">行距</label><input id="lh" type="range" min="1" max="2.5" step="0.05" value="1.5"><span class="num" id="lhV">1.5</span></div>
+        <div class="row"><label for="pad">邊距</label><input id="pad" type="range" min="0" max="300" value="100"><span class="num" id="padV">100</span></div>
+        <div class="row" style="margin-top:4px">
+          <label for="color">顏色</label><input id="color" type="color" value="#111314">
+          <label class="chk"><input id="bold" type="checkbox">粗體</label>
+          <label class="chk"><input id="wrap" type="checkbox" checked>自動換行</label>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <label class="btn" for="ttf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>上傳字體 TTF / OTF</label>
+          <input id="ttf" type="file" accept=".ttf,.otf,.woff,.woff2">
+        </div>
+        <p class="hint">上傳的字體只在你的瀏覽器使用，重新整理後要再上傳一次。</p>
+      </div>
+
+      <div class="sec">
+        <b>畫布比例</b>
+        <div class="seg" id="ratio">
+          <button data-v="3:2" aria-pressed="true">3:2</button>
+          <button data-v="4:3" aria-pressed="false">4:3</button>
+          <button data-v="1:1" aria-pressed="false">1:1</button>
+          <button data-v="16:9" aria-pressed="false">16:9</button>
+        </div>
+      </div>
+
+      <div class="sec box">
+        <b>背景設定</b>
+        <div class="seg" id="bgmode">
+          <button data-v="transparent" aria-pressed="false">透明</button>
+          <button data-v="color" aria-pressed="true">顏色</button>
+          <button data-v="image" aria-pressed="false">圖片</button>
+        </div>
+        <div class="row sub" id="bgColorRow"><label for="bgcolor">顏色</label><input id="bgcolor" type="color" value="#ffffff"><span class="hex" id="bgHex">#FFFFFF</span></div>
+        <div class="row sub" id="bgImgRow" hidden>
+          <label class="btn" for="bgfile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg>選擇背景圖片</label>
+          <input id="bgfile" type="file" accept="image/*">
+          <span class="hint" id="bgName" style="margin:0">尚未選擇</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card stage">
+      <div class="canvasbox"><canvas id="cv" width="1800" height="1200" aria-label="圖片預覽"></canvas></div>
+      <div class="stagebar">
+        <span class="size"><span id="dim">1800 × 1200 px</span> <span class="warn" id="warn" hidden>⚠ 文字超出畫布，下載後會被切掉</span></span>
+        <div class="actions">
+          <button class="btn" id="clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>清空</button>
+          <button class="btn primary" id="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>下載圖片</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const cv = $('cv'), ctx = cv.getContext('2d'), txt = $('txt');
+  const SIZES = {'3:2': [1800, 1200], '4:3': [1600, 1200], '1:1': [1200, 1200], '16:9': [1920, 1080]};
+  const FONTS = [
+    {name: 'Noto Sans TC 思源黑體', fam: 'Noto Sans TC', g: 'Noto+Sans+TC:wght@400;700'},
+    {name: 'Noto Serif TC 思源宋體', fam: 'Noto Serif TC', g: 'Noto+Serif+TC:wght@400;700'},
+    {name: 'LXGW WenKai TC 霞鶩文楷', fam: 'LXGW WenKai TC', g: 'LXGW+WenKai+TC:wght@400;700'},
+    {name: 'Iansui 芫荽', fam: 'Iansui', g: 'Iansui'},
+    {name: 'Huninn 粉圓', fam: 'Huninn', g: 'Huninn'},
+    {name: 'Chocolate Classical Sans 朱古力黑體', fam: 'Chocolate Classical Sans', g: 'Chocolate+Classical+Sans'},
+    {name: 'Cactus Classical Serif 仙人掌明體', fam: 'Cactus Classical Serif', g: 'Cactus+Classical+Serif'},
+    {name: '微軟正黑體（本機字型）', fam: 'Microsoft JhengHei', local: true},
+    {name: '標楷體（本機字型）', fam: 'DFKai-SB', local: true},
+    {name: '新細明體（本機字型）', fam: 'PMingLiU', local: true}
+  ];
+  const st = {align: 'left', valign: 'middle', ratio: '3:2', bg: 'color', img: null, font: FONTS[0]};
+  const loaded = new Set();
+
+  const fontSel = $('font');
+  const fillFonts = () => { fontSel.innerHTML = FONTS.map((f, i) => `<option value="${i}">${f.name.replace(/[&<>"']/g, '')}</option>`).join(''); };
+  fillFonts();
+
+  const loadGoogle = f => {
+    if (!f.g || loaded.has(f.g)) return;
+    loaded.add(f.g);
+    const l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = `https://fonts.googleapis.com/css2?family=${f.g}&display=swap`;
+    document.head.appendChild(l);
+  };
+
+  const fontStr = () => `${$('bold').checked ? 700 : 400} ${+$('size').value}px "${st.font.fam}", "Noto Sans TC", sans-serif`;
+
+  const NO_START = '，。、？！：；）」』》〉】,.?!:;)%';
+  const wrapLines = (para, maxW) => {
+    if (!$('wrap').checked) return [para];
+    const toks = para.match(/[A-Za-z0-9À-ɏ'’\-]+|\s+|[\s\S]/gu) || [''];
+    const out = []; let line = '';
+    for (let t of toks) {
+      if (ctx.measureText(line + t).width <= maxW || !line.trim()) {
+        if (!line.trim() && ctx.measureText(t).width > maxW && t.length > 1) {
+          for (const c of Array.from(t)) {
+            if (ctx.measureText(line + c).width > maxW && line) { out.push(line); line = c; } else line += c;
+          }
+        } else line += t;
+      } else if (NO_START.includes(t)) { line += t; }
+      else { out.push(line.trimEnd()); line = /^\s+$/.test(t) ? '' : t; }
+    }
+    out.push(line.trimEnd());
+    return out;
+  };
+
+  const draw = () => {
+    const [W, H] = SIZES[st.ratio];
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    $('dim').textContent = `${W} × ${H} px`;
+    ctx.clearRect(0, 0, W, H);
+    if (st.bg === 'color') { ctx.fillStyle = $('bgcolor').value; ctx.fillRect(0, 0, W, H); }
+    else if (st.bg === 'image' && st.img) {
+      const im = st.img, s = Math.max(W / im.width, H / im.height);
+      const w = im.width * s, h = im.height * s;
+      ctx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+    }
+    const size = +$('size').value, lh = size * +$('lh').value, pad = +$('pad').value;
+    ctx.font = fontStr();
+    ctx.fillStyle = $('color').value;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = st.align;
+    const maxW = Math.max(10, W - pad * 2);
+    const lines = txt.value.split(/\r\n|\r|\n/).flatMap(p => wrapLines(p, maxW));
+    const blockH = lines.length * lh;
+    let y = st.valign === 'top' ? pad : st.valign === 'bottom' ? H - pad - blockH : (H - blockH) / 2;
+    const x = st.align === 'left' ? pad : st.align === 'right' ? W - pad : W / 2;
+    let over = false;
+    for (const l of lines) {
+      const cy = y + lh / 2;
+      ctx.fillText(l, x, cy);
+      if (l.trim()) {
+        const m = ctx.measureText(l);
+        const left = x - m.actualBoundingBoxLeft, right = x + m.actualBoundingBoxRight;
+        const top = cy - m.actualBoundingBoxAscent, bottom = cy + m.actualBoundingBoxDescent;
+        if (left < -0.5 || right > W + 0.5 || top < -0.5 || bottom > H + 0.5) over = true;
+      }
+      y += lh;
+    }
+    cv.classList.toggle('over', over);
+    $('warn').hidden = !over;
+  };
+
+  const redraw = () => {
+    const f = fontStr();
+    draw();
+    if (document.fonts && document.fonts.load) document.fonts.load(f, txt.value || '字').then(draw, () => {});
+  };
+  if (document.fonts) document.fonts.addEventListener('loadingdone', draw);
+
+  const segs = {align: 'align', valign: 'valign', ratio: 'ratio', bgmode: 'bg'};
+  for (const [id, key] of Object.entries(segs)) {
+    $(id).addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      for (const x of $(id).children) x.setAttribute('aria-pressed', x === b);
+      st[key] = b.dataset.v;
+      if (key === 'bg') { $('bgColorRow').hidden = st.bg !== 'color'; $('bgImgRow').hidden = st.bg !== 'image'; }
+      redraw();
+    });
+  }
+  for (const id of ['size', 'lh', 'pad']) $(id).addEventListener('input', () => { $(id + 'V').textContent = $(id).value; redraw(); });
+  for (const id of ['color', 'bgcolor', 'bold', 'wrap']) $(id).addEventListener('input', redraw);
+  $('bgcolor').addEventListener('input', () => { $('bgHex').textContent = $('bgcolor').value.toUpperCase(); });
+  txt.addEventListener('input', redraw);
+  fontSel.addEventListener('change', () => { st.font = FONTS[+fontSel.value]; loadGoogle(st.font); redraw(); });
+
+  let tt;
+  const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2000); };
+
+  $('ttf').addEventListener('change', async e => {
+    const file = e.target.files[0]; if (!file) return;
+    try {
+      const fam = 'Custom-' + Date.now();
+      const face = new FontFace(fam, await file.arrayBuffer());
+      await face.load();
+      document.fonts.add(face);
+      FONTS.push({name: '自訂：' + file.name, fam});
+      fillFonts();
+      fontSel.value = FONTS.length - 1;
+      st.font = FONTS[FONTS.length - 1];
+      redraw();
+      toast('字體已套用');
+    } catch (err) { toast('這個字體檔無法讀取'); }
+    e.target.value = '';
+  });
+
+  $('bgfile').addEventListener('change', e => {
+    const file = e.target.files[0]; if (!file) return;
+    const url = URL.createObjectURL(file);
+    const im = new Image();
+    im.onload = () => { st.img = im; $('bgName').textContent = file.name; redraw(); };
+    im.onerror = () => toast('這張圖片無法讀取');
+    im.src = url;
+  });
+
+  $('clear').addEventListener('click', () => { txt.value = ''; redraw(); txt.focus(); });
+
+  const dlP = window.claude && window.claude.use ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
+  const fallback = blob => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '題目圖片.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  };
+  $('dl').addEventListener('click', () => {
+    draw();
+    cv.toBlob(async blob => {
+      if (!blob) { toast('圖片產生失敗'); return; }
+      const dl = await dlP;
+      if (!dl) { fallback(blob); return; }
+      try { await dl.save({filename: '題目圖片.png', data: blob}); toast('已下載'); }
+      catch (err) { toast(err && err.code === 'declined' ? '已取消下載' : '這個畫面無法下載，請在瀏覽器開啟'); }
+    }, 'image/png');
+  });
+
+  try {
+    const passed = localStorage.getItem('qimg-text');
+    if (passed !== null) { txt.value = passed; localStorage.removeItem('qimg-text'); }
+  } catch (e) {}
+  redraw();
+}
+</script>
+</body>
+</html>
