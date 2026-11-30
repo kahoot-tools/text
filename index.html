@@ -62,7 +62,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-o
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-row:auto}}
 @media(max-width:600px){.editor{padding:16px}textarea{min-height:200px;font-size:16px}.ebot{flex-direction:column;align-items:flex-start}.stat{padding:16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.site-foot{text-align:center;color:var(--sub);font:500 13px Inter,"Noto Sans TC",sans-serif;padding:8px 16px 32px}
+.site-foot{color:var(--sub);font:500 13px Inter,"Noto Sans TC",sans-serif;padding:0 max(4vw,16px) 32px}.site-foot div{max-width:1080px;margin:0 auto;border-top:1px solid var(--line);padding-top:20px;text-align:center}
 </style>
 </head>
 <body>
@@ -110,7 +110,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-o
     </div>
   </section>
 </main>
-<footer class="site-foot">© 2026 skyeva</footer>
+<footer class="site-foot"><div>© 2026 skyeva. All rights reserved.</div></footer>
 <div class="toast" id="toast"></div>
 <script>
 {
