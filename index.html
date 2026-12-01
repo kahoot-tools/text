@@ -35,7 +35,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans TC"
 .etop b{font-size:14px}
 .etop small{color:var(--mute);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
 textarea{display:block;width:100%;min-height:240px;resize:vertical;font:inherit;font-size:17px;line-height:1.8;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.ebot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.ebot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.right{margin-left:auto}
 .tools{display:flex;flex-wrap:wrap;gap:8px}
 button,input[type=number]{font:inherit;color:inherit}
 button{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;white-space:nowrap}
@@ -44,7 +45,7 @@ button svg{width:17px;height:17px;flex:none}
 button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .pri{background:var(--pur);border-color:var(--pur);color:#fff;font-weight:700}
 .accent{background:var(--soft);border-color:var(--acc);color:var(--acc);font-weight:700}
-.priv{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px}
+.priv{margin-top:10px;display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px}
 .priv svg{width:14px;height:14px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
 .stat{padding:14px 16px;display:flex;flex-direction:column;gap:4px}
@@ -70,7 +71,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .toast.on{opacity:1;transform:translateX(-50%)}
 .site-foot{color:var(--mute);font-size:13px;padding:0 max(2vw,14px) 28px}
 .site-foot div{max-width:1180px;margin:8px auto 0;border-top:1px solid var(--line);padding-top:18px;text-align:center}
-@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-row:auto}textarea{min-height:200px;font-size:16px}.ebot{flex-direction:column;align-items:flex-start}}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-row:auto}textarea{min-height:200px;font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -85,14 +86,14 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
     <textarea id="txt" aria-label="輸入文字" placeholder="在這裡貼上或輸入文字…"></textarea>
     <div class="ebot">
       <div class="tools">
-        <button id="clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>清空</button>
         <button id="trim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M4 12h14M4 17h8"/></svg>清除行尾空格</button>
         <button id="tidy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M4 11h16M9 16h11M4 21h12"/></svg>段落整理＋前空格</button>
         <button id="copy" class="pri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>複製文字</button>
         <button id="toImg" class="accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg>做成圖片</button>
       </div>
-      <div class="priv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>文字只在瀏覽器中計算，不會上傳</div>
+      <button id="clear" class="right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>清空</button>
     </div>
+    <div class="priv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>文字只在瀏覽器中計算，不會上傳</div>
   </section>
 
   <section class="stats" aria-live="polite">
