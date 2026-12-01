@@ -98,8 +98,11 @@ details.sty[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
 .note{font-size:12px;color:var(--mute);margin:0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1f1630;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;font-size:15px;max-width:90vw;z-index:20}
 .toast.show{opacity:1;transform:translateX(-50%)}
+.site-foot{flex:none;color:var(--mute);font-size:12px;padding:0 max(2vw,14px) 10px}
+.site-foot div{max-width:1560px;margin:0 auto;border-top:1px solid var(--line);padding-top:8px;text-align:center}
 @media(max-width:900px){
   body{height:auto;overflow:auto;display:block}
+  .site-foot{padding-bottom:20px}
   .app{display:block;padding:10px}
   .stage{position:sticky;top:0;z-index:5;border-radius:0 0 16px 16px;margin:-10px -10px 10px;padding:10px}
   .cv{flex:none;height:34vh;min-height:0}
@@ -175,6 +178,7 @@ details.sty[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
   </div>
 </aside>
 </main>
+<footer class="site-foot"><div>© 2026 skyeva. All rights reserved.</div></footer>
 <input type="file" id="f1" accept="image/*" hidden>
 <input type="file" id="fN" accept="image/*" multiple hidden>
 <input type="file" id="fF" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" multiple hidden>
