@@ -12,77 +12,74 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="字數計算機">
 <meta name="twitter:description" content="即時統計字元數：中文、英文、數字、空格、標點符號。">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%271%27 y=%271%27 width=%2714%27 height=%2714%27 rx=%273%27 fill=%27%23e21b3c%27/%3E%3Crect x=%2717%27 y=%271%27 width=%2714%27 height=%2714%27 rx=%273%27 fill=%27%231368ce%27/%3E%3Crect x=%271%27 y=%2717%27 width=%2714%27 height=%2714%27 rx=%273%27 fill=%27%23d89e00%27/%3E%3Crect x=%2717%27 y=%2717%27 width=%2714%27 height=%2714%27 rx=%273%27 fill=%27%2326890c%27/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='14' height='14' rx='3' fill='%23e21b3c'/%3E%3Crect x='17' y='1' width='14' height='14' rx='3' fill='%231368ce'/%3E%3Crect x='1' y='17' width='14' height='14' rx='3' fill='%23d89e00'/%3E%3Crect x='17' y='17' width='14' height='14' rx='3' fill='%2326890c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
-/* VOICE: 乾淨、安靜的工具頁，像一張排得很整齊的計價單
-   IDEA: 稿紙卡片＋下方一排統計卡，主卡用深色凸顯「字元數」
-   PICTURE: 輸入框本身與深色主數字卡
-   COLOUR and TYPE: 白底、黑墨、一點薄荷綠點綴；Noto Sans TC 標題、Inter 數字
-   LAYOUT: 置中標題 → 文字卡 → 統計卡格線；600px 以下兩欄、主卡滿版 */
-:root{color-scheme:light dark;--bg:light-dark(#f6f7f8,#0d0e0f);--card:light-dark(#ffffff,#17191b);--soft:light-dark(#f0f2f3,#1e2123);--ink:light-dark(#111314,#eef0ef);--sub:light-dark(#6a7176,#9ca4a8);--line:light-dark(#e3e6e8,#2a2e31);--hero:light-dark(#111314,#f1f3f2);--heroink:light-dark(#ffffff,#111314);--mint:#3ddc8c}
+/* VOICE: 跟選項圖片製作同一套：親切、實用的 Kahoot 小工具
+   IDEA: Kahoot 紫色頂欄＋四色方塊標誌，下面是一張張白色工作卡
+   PICTURE: 文字框與紫色的大字元數卡
+   COLOUR and TYPE: Kahoot 紫 #46178f、淡紫底；Noto Sans TC
+   LAYOUT: 頂欄 → 文字卡 → 統計卡格線；手機改兩欄 */
+:root{color-scheme:light dark;--bg:light-dark(#f3f0f8,#14111b);--card:light-dark(#fff,#211c2b);--ink:light-dark(#1f1630,#eee9f7);--mute:light-dark(#6b6280,#a99fbd);--line:light-dark(#e3ddee,#3a3248);--pur:#46178f;--acc:light-dark(#46178f,#c4a3ff);--soft:light-dark(#efe8fb,#2d2540)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:1080px;margin:0 auto;padding:clamp(32px,6vw,72px) max(4vw,16px) 48px}
-header{text-align:center;margin-bottom:clamp(24px,4vw,40px)}
-h1{font:900 clamp(36px,6vw,52px)/1.05 "Noto Sans TC",sans-serif;margin:0 0 14px;letter-spacing:.02em}
-h1 span{color:var(--mint)}
-.lead{color:var(--sub);margin:0 auto;max-width:620px;font-size:16px;text-wrap:balance}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.05)}
-.editor{padding:20px 22px 16px}
-.etop{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
-.etop b{font-size:15px;font-weight:700}
-.etop small{color:var(--sub);font:500 13px Inter,sans-serif;white-space:nowrap}
-textarea{display:block;width:100%;min-height:260px;resize:vertical;padding:4px 0;font:17px/1.85 "Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:transparent;border:0;outline:0}
-.ebot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:14px;margin-top:8px}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.top{background:var(--pur);color:#fff;padding:10px max(2vw,14px);display:flex;gap:10px;align-items:center}
+.top svg{width:30px;height:30px;flex:none}
+.top h1{margin:0;font-size:20px;line-height:1.1;font-weight:900}
+.top p{margin:0;opacity:.8;font-size:13px}
+.wrap{max-width:1180px;margin:0 auto;padding:14px max(2vw,14px)}
+.card{background:var(--card);border-radius:16px;box-shadow:0 6px 22px rgba(40,10,90,.1)}
+.editor{padding:14px 16px}
+.etop{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}
+.etop b{font-size:14px}
+.etop small{color:var(--mute);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+textarea{display:block;width:100%;min-height:240px;resize:vertical;font:inherit;font-size:17px;line-height:1.8;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.ebot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
 .tools{display:flex;flex-wrap:wrap;gap:8px}
-button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 16px;font:500 15px "Noto Sans TC",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;cursor:pointer;transition:border-color .15s,background .15s}
-button:hover{border-color:var(--ink)}
+button,input[type=number]{font:inherit;color:inherit}
+button{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--acc)}
 button svg{width:17px;height:17px;flex:none}
-button.accent{background:light-dark(#e3f8ec,#163a28);color:light-dark(#0f6b3e,#9ff0c4);border-color:light-dark(#b9ecd0,#25593e);font-weight:700}
-button.accent:hover{background:light-dark(#d2f3e1,#1c4831);border-color:light-dark(#0f6b3e,#9ff0c4)}
-button.primary{background:var(--ink);color:var(--card);border-color:var(--ink)}
-textarea:focus-visible{outline:none}.editor:focus-within{border-color:var(--sub)}
-button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
-.priv{display:flex;align-items:center;gap:6px;color:var(--sub);font-size:13px}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pri{background:var(--pur);border-color:var(--pur);color:#fff;font-weight:700}
+.accent{background:var(--soft);border-color:var(--acc);color:var(--acc);font-weight:700}
+.priv{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px}
 .priv svg{width:14px;height:14px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:6px}
-.stat .k{color:var(--sub);font-size:14px;font-weight:500}
-.stat .v{font:700 clamp(28px,3.4vw,36px)/1.1 Inter,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.stat .v small{font:500 15px "Noto Sans TC",sans-serif;color:var(--sub);margin-left:4px}
-.hero{grid-column:span 2;grid-row:span 2;background:var(--hero);color:var(--heroink);border-color:var(--hero);justify-content:space-between;padding:24px 26px}
-.hero .k{color:inherit;opacity:.72;font-size:15px}
-.hero .v{font-size:clamp(64px,10vw,112px);font-weight:800;line-height:1;letter-spacing:-.03em}
-.hero .note{font-size:13px;opacity:.65}
-.hero .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mint);margin-right:8px;vertical-align:middle}
-.limit{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px 18px}
-.limit label{font-weight:500;font-size:15px}
-.limit input{width:120px;min-height:44px;padding:0 12px;font:500 16px Inter,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.stat{padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.stat .k{color:var(--mute);font-size:13px}
+.stat .v{font-size:clamp(26px,3.2vw,34px);font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.hero{grid-column:span 2;grid-row:span 2;background:var(--pur);color:#fff;justify-content:space-between;padding:20px 22px}
+.hero .k{color:#fff;opacity:.85;font-size:14px}
+.hero .v{font-size:clamp(60px,9vw,104px);line-height:1}
+.hero .note{font-size:13px;opacity:.75}
+.sq{display:inline-grid;grid-template-columns:repeat(2,6px);gap:2px;margin-right:8px;vertical-align:-1px}
+.sq i{width:6px;height:6px;border-radius:1.5px}
+.limit{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.limit label{font-weight:700;font-size:14px}
+.limit input{width:110px;min-height:42px;padding:0 12px;font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:10px}
 .bar{flex:1 1 200px;height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--mint);border-radius:5px;transition:width .2s}
-.lnote{flex-basis:100%;margin:0;color:var(--sub);font-size:13.5px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:5px;transition:width .2s}
+#remain{font-size:14px;color:var(--mute);white-space:nowrap}
+#remain.over{color:#e21b3c;font-weight:700}
+.lnote{flex-basis:100%;margin:0;color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .presets{display:inline-flex;gap:6px}
-.presets button{min-height:32px;padding:0 12px;font-size:13px}
-#remain{font-size:14px;color:var(--sub);white-space:nowrap}
-#remain.over{color:#d93025;font-weight:700}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(8px);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.presets button{min-height:32px;padding:0 10px;font-size:13px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1f1630;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;font-size:15px;max-width:90vw;z-index:20}
 .toast.on{opacity:1;transform:translateX(-50%)}
-@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-row:auto}}
-@media(max-width:600px){.editor{padding:16px}textarea{min-height:200px;font-size:16px}.ebot{flex-direction:column;align-items:flex-start}.stat{padding:16px}}
+.site-foot{color:var(--mute);font-size:13px;padding:0 max(2vw,14px) 28px}
+.site-foot div{max-width:1180px;margin:8px auto 0;border-top:1px solid var(--line);padding-top:18px;text-align:center}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-row:auto}textarea{min-height:200px;font-size:16px}.ebot{flex-direction:column;align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.site-foot{color:var(--sub);font:500 13px Inter,"Noto Sans TC",sans-serif;padding:0 max(4vw,16px) 32px}.site-foot div{max-width:1080px;margin:0 auto;border-top:1px solid var(--line);padding-top:20px;text-align:center}
 </style>
 </head>
 <body>
+<header class="top">
+<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="3" fill="#e21b3c"/><rect x="17" y="1" width="14" height="14" rx="3" fill="#1368ce"/><rect x="1" y="17" width="14" height="14" rx="3" fill="#d89e00"/><rect x="17" y="17" width="14" height="14" rx="3" fill="#26890c"/></svg>
+<div><h1>字數計算機</h1><p>即時統計字元數：中文、英文、數字、空格、標點符號。</p></div>
+</header>
 <main class="wrap">
-  <header>
-    <h1>字數計算機</h1>
-    <p class="lead">即時統計字元數：中文、英文、數字、空格、標點符號。</p>
-  </header>
-
   <section class="card editor">
     <div class="etop"><b>文字內容</b><small id="mini">0 個字元</small></div>
     <textarea id="txt" aria-label="輸入文字" placeholder="在這裡貼上或輸入文字…"></textarea>
@@ -91,7 +88,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-o
         <button id="clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>清空</button>
         <button id="trim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M4 12h14M4 17h8"/></svg>清除行尾空格</button>
         <button id="tidy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M4 11h16M9 16h11M4 21h12"/></svg>段落整理＋前空格</button>
-        <button id="copy" class="primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>複製文字</button>
+        <button id="copy" class="pri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>複製文字</button>
         <button id="toImg" class="accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg>做成圖片</button>
       </div>
       <div class="priv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>文字只在瀏覽器中計算，不會上傳</div>
@@ -99,20 +96,20 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-o
   </section>
 
   <section class="stats" aria-live="polite">
-    <div class="stat hero">
-      <div class="k"><span class="dot"></span>字元數（含空白）</div>
+    <div class="card stat hero">
+      <div class="k"><span class="sq"><i style="background:#e21b3c"></i><i style="background:#1368ce"></i><i style="background:#d89e00"></i><i style="background:#26890c"></i></span>字元數（含空白）</div>
       <div class="v" id="total">0</div>
       <div class="note">中英文、數字、空格、符號、換行全部計入</div>
     </div>
-    <div class="stat"><div class="k">不含空白字元</div><div class="v" id="noSpace">0</div></div>
-    <div class="stat"><div class="k">中文字數</div><div class="v" id="cjk">0</div></div>
-    <div class="stat"><div class="k">英文單字</div><div class="v" id="words">0</div></div>
-    <div class="stat"><div class="k">英文字數</div><div class="v" id="latin">0</div></div>
-    <div class="stat"><div class="k">標點與符號</div><div class="v" id="punct">0</div></div>
-    <div class="stat"><div class="k">數字</div><div class="v" id="digit">0</div></div>
-    <div class="stat"><div class="k">行數</div><div class="v" id="lines">0</div></div>
-    <div class="stat"><div class="k">段落</div><div class="v" id="paras">0</div></div>
-    <div class="stat limit">
+    <div class="card stat"><div class="k">不含空白字元</div><div class="v" id="noSpace">0</div></div>
+    <div class="card stat"><div class="k">中文字數</div><div class="v" id="cjk">0</div></div>
+    <div class="card stat"><div class="k">英文單字</div><div class="v" id="words">0</div></div>
+    <div class="card stat"><div class="k">英文字數</div><div class="v" id="latin">0</div></div>
+    <div class="card stat"><div class="k">標點與符號</div><div class="v" id="punct">0</div></div>
+    <div class="card stat"><div class="k">數字</div><div class="v" id="digit">0</div></div>
+    <div class="card stat"><div class="k">行數</div><div class="v" id="lines">0</div></div>
+    <div class="card stat"><div class="k">段落</div><div class="v" id="paras">0</div></div>
+    <div class="card stat limit">
       <label for="lim">字數上限</label>
       <input id="lim" type="number" min="0" inputmode="numeric" placeholder="不限">
       <div class="bar"><i id="fill"></i></div>
@@ -122,7 +119,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-o
   </section>
 </main>
 <footer class="site-foot"><div>© 2026 skyeva. All rights reserved.</div></footer>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 <script>
 {
   const $ = id => document.getElementById(id);
