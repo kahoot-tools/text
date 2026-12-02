@@ -217,9 +217,17 @@ const TPL={
   clear:{n:'透明直書',u:[],tr:1,d:{color:'#ffffff',stroke:'#000000',sw:0,dir:'v',align:'mc'},
     L:(W,H)=>{const w=W-Math.round(W*.25);return{f:[0,0,w,H],t:[w,0,W-w,H]}}},
   split:{n:'左圖右字',u:['bg'],d:{bg:'#ffffff',color:'#111111',stroke:'#ffffff',sw:0,dir:'h',align:'mc'},
-    L:(W,H)=>{const m=Math.round(W*.03),w=Math.round(W*.5);return{f:[m,0,w,H],t:[m+w,0,W-w-m,H]}}},
+    L:(W,H)=>{const w=Math.round(W*.5);return{f:[0,0,w,H],t:[w,0,W-w,H]}}},
   strip:{n:'底部色條',u:['accent'],d:{accent:'#46178f',color:'#ffffff',stroke:'#000000',sw:0,dir:'h',align:'mc'},
-    L:(W,H)=>{const h=Math.round(H*.22);return{f:[0,0,W,H-h],b:[[0,H-h,W,h]],t:[0,H-h,W,h]}}}
+    L:(W,H)=>{const h=Math.round(H*.22);return{f:[0,0,W,H-h],b:[[0,H-h,W,h]],t:[0,H-h,W,h]}}},
+  topstrip:{n:'頂部色條',u:['accent'],d:{accent:'#46178f',color:'#ffffff',stroke:'#000000',sw:0,dir:'h',align:'mc'},
+    L:(W,H)=>{const h=Math.round(H*.22);return{f:[0,h,W,H-h],b:[[0,0,W,h]],t:[0,0,W,h]}}},
+  botclear:{n:'底部透明',u:[],tr:1,d:{color:'#ffffff',stroke:'#000000',sw:0,dir:'h',align:'mc'},
+    L:(W,H)=>{const h=Math.round(H*.22);return{f:[0,0,W,H-h],t:[0,H-h,W,h]}}},
+  topclear:{n:'頂部透明',u:[],tr:1,d:{color:'#ffffff',stroke:'#000000',sw:0,dir:'h',align:'mc'},
+    L:(W,H)=>{const h=Math.round(H*.22);return{f:[0,h,W,H-h],t:[0,0,W,h]}}},
+  textonly:{n:'純文字',u:['bg'],d:{bg:'#ffffff',color:'#111111',stroke:'#ffffff',sw:0,dir:'h',align:'mc'},
+    L:(W,H)=>({f:[0,0,0,0],t:[0,0,W,H],big:1})}
 };
 
 /* global settings + default style for new options */
@@ -280,7 +288,7 @@ function drawText(x,W,H,L,txt,st,it){
   const e2=2*(st.sw||0)/100;let size;  /* leave room for the stroke */
   if(vert)size=Math.min(aw/(rows(n,CW)+e2),ah/(rows(mx,CH)+e2));
   else size=Math.min(aw/(Math.max(...lw,.01)+e2),ah/(rows(n,LH)+e2));
-  size=Math.min(size,Math.min(W,H)*(L.o?.17:.32))*(st.scale||100)/100;
+  size=Math.min(size,Math.min(W,H)*(L.o?.17:L.big?.5:.32))*(st.scale||100)/100;
   x.font=`${wt} ${size}px ${ff}`;
   const bw=vert?rows(n,CW)*size:Math.max(...lw)*size, bh=vert?rows(mx,CH)*size:rows(n,LH)*size;
   const v=L.band?'m':st.align[0],h=st.align[1];
@@ -389,11 +397,11 @@ $('bLock').onclick=()=>{const it=items[cur];it.lock=!it.lock;syncLock();draw();t
 
 /* image transform */
 function syncZoom(){const it=items[cur];$('zoom').value=Math.log(it.s);$('zv').textContent=Math.round(it.s*100)+'%'}
-function zoomAt(k,px,py){const it=items[cur];if(!it.img)return;const [fx,fy,fw,fh]=lay().f;const ns=Math.min(8,Math.max(.15,it.s*k));k=ns/it.s;const cx=fx+fw/2+it.ox*fw,cy=fy+fh/2+it.oy*fh;it.s=ns;it.ox=(px+(cx-px)*k-fx-fw/2)/fw;it.oy=(py+(cy-py)*k-fy-fh/2)/fh}
+function zoomAt(k,px,py){const it=items[cur];if(!it.img)return;const [fx,fy,fw,fh]=lay().f;if(!fw)return;const ns=Math.min(8,Math.max(.15,it.s*k));k=ns/it.s;const cx=fx+fw/2+it.ox*fw,cy=fy+fh/2+it.oy*fh;it.s=ns;it.ox=(px+(cx-px)*k-fx-fw/2)/fw;it.oy=(py+(cy-py)*k-fy-fh/2)/fh}
 $('zoom').oninput=e=>{if(items[cur].lock){syncZoom();return}const [fx,fy,fw,fh]=lay().f;zoomAt(Math.exp(+e.target.value)/items[cur].s,fx+fw/2,fy+fh/2);draw(false)};
 $('zoom').onchange=()=>draw();
 $('bFill').onclick=()=>{Object.assign(items[cur],{s:1,ox:0,oy:0});draw()};
-$('bFit').onclick=()=>{const it=items[cur];if(!it.img)return;const [,,fw,fh]=lay().f,iw=it.img.naturalWidth,ih=it.img.naturalHeight;Object.assign(it,{s:Math.min(fw/iw,fh/ih)/Math.max(fw/iw,fh/ih),ox:0,oy:0});draw()};
+$('bFit').onclick=()=>{const it=items[cur];if(!it.img)return;const [,,fw,fh]=lay().f,iw=it.img.naturalWidth,ih=it.img.naturalHeight;if(!fw)return;Object.assign(it,{s:Math.min(fw/iw,fh/ih)/Math.max(fw/iw,fh/ih),ox:0,oy:0});draw()};
 $('bTxt').onclick=()=>{items[cur].tx=0;items[cur].ty=0;draw()};
 
 const P=new Map();let drag=null;
@@ -404,7 +412,7 @@ cv.addEventListener('pointerdown',e=>{
   const p=pt(e),it=items[cur],tb0=it._tb,onText=tb0&&inR(p,[tb0[0]-14,tb0[1]-14,tb0[2]+28,tb0[3]+28]);
   if(items[cur].lock&&!onText&&it.img){if(inR(p,lay().f))toast('圖片已鎖定，按右上角「已鎖定」可解除');return}
   cv.setPointerCapture(e.pointerId);P.set(e.pointerId,p);
-  if(P.size===2&&it.img&&!items[cur].lock){const [a,b]=[...P.values()];drag={m:'pinch',d:dist(a,b),c:mid(a,b),moved:true};dragging=true;draw(false);return}
+  if(P.size===2&&it.img&&!items[cur].lock&&lay().f[2]>0){const [a,b]=[...P.values()];drag={m:'pinch',d:dist(a,b),c:mid(a,b),moved:true};dragging=true;draw(false);return}
   const tb=it._tb,L=lay();
   if(tb&&inR(p,[tb[0]-14,tb[1]-14,tb[2]+28,tb[3]+28]))drag={m:'text',p,s:p,moved:false};
   else if(inR(p,L.f))drag={m:it.img?'img':'pick',p,s:p,moved:false};
