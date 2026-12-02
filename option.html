@@ -383,7 +383,7 @@ function sync(){
 }
 const QC=[['#000000','黑'],['#ffffff','白'],['#e21b3c','紅'],['#1368ce','藍'],['#d89e00','黃'],['#26890c','綠']];
 const QK={color:'color',stroke:'stroke',accent:'accent',bgc:'bg'};
-document.querySelectorAll('.quick').forEach(q=>{q.innerHTML=QC.map(([c,n])=>`<button style="--q:${c}" data-c="${c}" aria-label="${n}色" title="${n}"></button>`).join('')+(q.dataset.for==='bgc'?'<button class="qt" data-c="transparent" aria-label="透明" title="透明"></button>':'');
+document.querySelectorAll('.quick').forEach(q=>{const bgRow=q.dataset.for==='bgc';q.innerHTML=(bgRow?'<button class="qt" data-c="transparent" aria-label="透明" title="透明"></button>':'')+QC.filter(([c])=>!(bgRow&&c==='#000000')).map(([c,n])=>`<button style="--q:${c}" data-c="${c}" aria-label="${n}色" title="${n}"></button>`).join('');
   q.onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=q.dataset.for;ST()[QK[id]]=b.dataset.c;if(b.dataset.c!=='transparent')$(id).value=b.dataset.c;if(id==='stroke'&&!ST().sw){ST().sw=10}touched();sync();draw()}});
 $('bAll').onclick=()=>{const st=ST();items.forEach((it,i)=>{it.own=false;if(i!==cur){it.st={...st};it.tx=it.ty=0}});syncFollow();draw();toast(`已把版型和文字樣式套用到全部 ${items.length} 格`)};
 
