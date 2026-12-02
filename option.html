@@ -41,6 +41,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans TC"
 .slot.on{border-color:var(--ink);opacity:1;box-shadow:0 4px 12px rgba(0,0,0,.2)}
 .slot .ph{width:38px;height:38px;border-radius:8px;background:rgba(255,255,255,.22) center/cover;display:grid;place-items:center}
 .slot svg{width:18px;height:18px;fill:#fff}
+.slot .lki{display:grid;place-items:center;margin-left:-4px}.slot .lki svg{width:14px;height:14px}
 .slot span{max-width:6.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .add{flex:none;min-width:50px;border:2px dashed var(--line);background:none;border-radius:12px;color:var(--mute);font-size:22px;cursor:pointer}
 .cv{position:relative;flex:1;min-height:200px;border-radius:12px;background:var(--soft);transition:outline .15s}
@@ -134,7 +135,7 @@ details.sty[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
   <div class="cv" id="cvWrap"><canvas id="cv" width="1200" height="900" aria-label="預覽"></canvas>
     <div class="ov">
       <button id="bUndo" title="復原（Ctrl+Z）" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>復原</button>
-      <button id="bLock" title="鎖定後，圖片不會被拖曳或縮放" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path id="shackle" d="M8 11V7a4 4 0 0 1 8 0"/></svg><span id="lockTxt">鎖定圖片</span></button>
+      <button id="bLock" title="只鎖定這一格的圖片，不會被拖曳或縮放" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path id="shackle" d="M8 11V7a4 4 0 0 1 8 0"/></svg><span id="lockTxt">鎖定圖片</span></button>
     </div></div>
   <div class="tools">
     <label class="zoom">縮放 <input type="range" id="zoom" min="-1.9" max="2.07" step="0.01" value="0"><output id="zv">100%</output></label>
@@ -221,12 +222,12 @@ const TPL={
 
 /* global settings + default style for new options */
 const BASE={tpl:'plain',font:0,scale:100,ls:0,lh:100,accent:'#46178f',bg:'#ffffff',alpha:.75,...TPL.plain.d};
-let G={ratio:'3:2',fmt:'png',lock:false,st:{...BASE}};
-try{const s=JSON.parse(localStorage.getItem('kahoot-optimg3')||'{}');if(s.ratio)G.ratio=s.ratio;if(s.fmt)G.fmt=s.fmt;G.lock=!!s.lock;if(s.st)G.st={...BASE,...s.st}}catch(e){}
+let G={ratio:'3:2',fmt:'png',st:{...BASE}};
+try{const s=JSON.parse(localStorage.getItem('kahoot-optimg3')||'{}');if(s.ratio)G.ratio=s.ratio;if(s.fmt)G.fmt=s.fmt;if(s.st)G.st={...BASE,...s.st}}catch(e){}
 if(!RAT[G.ratio])G.ratio='3:2';if(!TPL[G.st.tpl])G.st.tpl='plain';if(!FONTS[G.st.font])G.st.font=0;
 const store=()=>{G.st={...items[cur].st};try{localStorage.setItem('kahoot-optimg3',JSON.stringify(G))}catch(e){}};
 
-const mk=st=>({img:null,url:'',s:1,ox:0,oy:0,text:'',tx:0,ty:0,sample:false,_tb:null,st:{...(st||G.st)}});
+const mk=st=>({lock:false,img:null,url:'',s:1,ox:0,oy:0,text:'',tx:0,ty:0,sample:false,_tb:null,st:{...(st||G.st)}});
 let items=[mk(),mk(),mk(),mk()],cur=0;
 const ST=()=>items[cur].st;
 
@@ -309,11 +310,11 @@ function buildSlots(){
   items.forEach((it,i)=>{const b=document.createElement('button');b.className='slot'+(i===cur?' on':'');b.style.setProperty('--c',KC[i%4]);b.setAttribute('aria-label','選項'+(i+1));
     const ph=document.createElement('span');ph.className='ph';if(it.url)ph.style.backgroundImage=`url("${it.url}")`;else ph.innerHTML=`<svg viewBox="0 0 24 24">${SH[i%4]}</svg>`;
     const sp=document.createElement('span');sp.textContent=(it.text||'').split('\n')[0]||('選項'+(i+1));
-    b.append(ph,sp);b.onclick=()=>select(i);el.append(b)});
+    b.append(ph,sp);if(it.lock){const k=document.createElement('i');k.className='lki';k.title='圖片已鎖定';k.innerHTML='<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="#fff" stroke-width="2.6"/></svg>';b.append(k)}b.onclick=()=>select(i);el.append(b)});
   if(items.length<12){const a=document.createElement('button');a.className='add';a.textContent='＋';a.title='新增一格';a.setAttribute('aria-label','新增一格');a.onclick=()=>{items.push(mk(ST()));select(items.length-1)};el.append(a)}
   $('sampleNote').hidden=!items.some(i=>i.sample);
 }
-function select(i){cur=i;$('txt').value=items[cur].text;sync();draw()}
+function select(i){cur=i;$('txt').value=items[cur].text;sync();syncLock();draw()}
 
 /* controls */
 const segs=(id,list,get,set)=>{const el=$(id);el.innerHTML=list.map(([v,l])=>`<button data-v="${v}">${l}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);sync();draw()}};
@@ -364,22 +365,22 @@ $('bAll').onclick=()=>{const st=ST();items.forEach((it,i)=>{if(i!==cur){it.st={.
 /* undo history: snapshot after each change settles */
 let iid=0;const idOf=im=>im?(im._id||(im._id=++iid)):0;
 const snap=()=>({cur,ratio:G.ratio,items:items.map(i=>({...i,st:{...i.st},_tb:null}))});
-const keyOf=sn=>JSON.stringify([sn.cur,sn.ratio,sn.items.map(i=>[idOf(i.img),i.s,i.ox,i.oy,i.text,i.tx,i.ty,i.sample,i.st])]);
+const keyOf=sn=>JSON.stringify([sn.cur,sn.ratio,sn.items.map(i=>[idOf(i.img),i.s,i.ox,i.oy,i.text,i.tx,i.ty,i.sample,i.st,i.lock])]);
 const HIST=[];let lastSn=null,lastKey='',ckT=0;
 function schedCk(){clearTimeout(ckT);ckT=setTimeout(checkpoint,350)}
 function checkpoint(){if(drag)return schedCk();const sn=snap(),k=keyOf(sn);if(lastSn&&k!==lastKey){HIST.push(lastSn);if(HIST.length>60)HIST.shift()}lastSn=sn;lastKey=k;$('bUndo').disabled=!HIST.length}
 function undo(){clearTimeout(ckT);checkpoint();const sn=HIST.pop();if(!sn){toast('沒有可以復原的步驟');return}
   items=sn.items.map(i=>({...i,st:{...i.st}}));cur=Math.min(sn.cur,items.length-1);G.ratio=sn.ratio;lastSn=snap();lastKey=keyOf(lastSn);
-  $('txt').value=items[cur].text;$('bUndo').disabled=!HIST.length;fontOpts();sync();draw();clearTimeout(ckT)}
+  $('txt').value=items[cur].text;$('bUndo').disabled=!HIST.length;fontOpts();sync();syncLock();draw();clearTimeout(ckT)}
 $('bUndo').onclick=undo;
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){const t=e.target;if(t&&(t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&t.type==='text')))return;e.preventDefault();undo()}});
-function syncLock(){const b=$('bLock');b.classList.toggle('lk',G.lock);b.setAttribute('aria-pressed',G.lock);$('lockTxt').textContent=G.lock?'已鎖定':'鎖定圖片';$('shackle').setAttribute('d',G.lock?'M8 11V7a4 4 0 0 1 8 0v4':'M8 11V7a4 4 0 0 1 7.5-2');cv.style.touchAction=G.lock?'pan-y':'none';$('zoom').disabled=G.lock;['bFill','bFit'].forEach(id=>$(id).disabled=G.lock)}
-$('bLock').onclick=()=>{G.lock=!G.lock;syncLock();store();toast(G.lock?'圖片位置已鎖定，不會被拖曳或縮放':'已解除鎖定')};
+function syncLock(){const b=$('bLock');b.classList.toggle('lk',items[cur].lock);b.setAttribute('aria-pressed',items[cur].lock);$('lockTxt').textContent=items[cur].lock?'已鎖定':'鎖定圖片';$('shackle').setAttribute('d',items[cur].lock?'M8 11V7a4 4 0 0 1 8 0v4':'M8 11V7a4 4 0 0 1 7.5-2');cv.style.touchAction=items[cur].lock?'pan-y':'none';$('zoom').disabled=items[cur].lock;['bFill','bFit'].forEach(id=>$(id).disabled=items[cur].lock)}
+$('bLock').onclick=()=>{const it=items[cur];it.lock=!it.lock;syncLock();draw();toast(it.lock?`選項${cur+1} 的圖片已鎖定，不會被拖曳或縮放`:`選項${cur+1} 已解除鎖定`)};
 
 /* image transform */
 function syncZoom(){const it=items[cur];$('zoom').value=Math.log(it.s);$('zv').textContent=Math.round(it.s*100)+'%'}
 function zoomAt(k,px,py){const it=items[cur];if(!it.img)return;const [fx,fy,fw,fh]=lay().f;const ns=Math.min(8,Math.max(.15,it.s*k));k=ns/it.s;const cx=fx+fw/2+it.ox*fw,cy=fy+fh/2+it.oy*fh;it.s=ns;it.ox=(px+(cx-px)*k-fx-fw/2)/fw;it.oy=(py+(cy-py)*k-fy-fh/2)/fh}
-$('zoom').oninput=e=>{if(G.lock){syncZoom();return}const [fx,fy,fw,fh]=lay().f;zoomAt(Math.exp(+e.target.value)/items[cur].s,fx+fw/2,fy+fh/2);draw(false)};
+$('zoom').oninput=e=>{if(items[cur].lock){syncZoom();return}const [fx,fy,fw,fh]=lay().f;zoomAt(Math.exp(+e.target.value)/items[cur].s,fx+fw/2,fy+fh/2);draw(false)};
 $('zoom').onchange=()=>draw();
 $('bFill').onclick=()=>{Object.assign(items[cur],{s:1,ox:0,oy:0});draw()};
 $('bFit').onclick=()=>{const it=items[cur];if(!it.img)return;const [,,fw,fh]=lay().f,iw=it.img.naturalWidth,ih=it.img.naturalHeight;Object.assign(it,{s:Math.min(fw/iw,fh/ih)/Math.max(fw/iw,fh/ih),ox:0,oy:0});draw()};
@@ -391,9 +392,9 @@ const inR=(p,r)=>p.x>=r[0]&&p.y>=r[1]&&p.x<=r[0]+r[2]&&p.y<=r[1]+r[3];
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
 cv.addEventListener('pointerdown',e=>{
   const p=pt(e),it=items[cur],tb0=it._tb,onText=tb0&&inR(p,[tb0[0]-14,tb0[1]-14,tb0[2]+28,tb0[3]+28]);
-  if(G.lock&&!onText&&it.img){if(inR(p,lay().f))toast('圖片已鎖定，按右上角「已鎖定」可解除');return}
+  if(items[cur].lock&&!onText&&it.img){if(inR(p,lay().f))toast('圖片已鎖定，按右上角「已鎖定」可解除');return}
   cv.setPointerCapture(e.pointerId);P.set(e.pointerId,p);
-  if(P.size===2&&it.img&&!G.lock){const [a,b]=[...P.values()];drag={m:'pinch',d:dist(a,b),c:mid(a,b),moved:true};dragging=true;draw(false);return}
+  if(P.size===2&&it.img&&!items[cur].lock){const [a,b]=[...P.values()];drag={m:'pinch',d:dist(a,b),c:mid(a,b),moved:true};dragging=true;draw(false);return}
   const tb=it._tb,L=lay();
   if(tb&&inR(p,[tb[0]-14,tb[1]-14,tb[2]+28,tb[3]+28]))drag={m:'text',p,s:p,moved:false};
   else if(inR(p,L.f))drag={m:it.img?'img':'pick',p,s:p,moved:false};
@@ -402,7 +403,7 @@ cv.addEventListener('pointerdown',e=>{
 });
 cv.addEventListener('pointermove',e=>{
   const p=pt(e);
-  if(!P.has(e.pointerId)){const it=items[cur],tb=it._tb;cv.style.cursor=tb&&inR(p,tb)?'move':inR(p,lay().f)?(it.img?(G.lock?'not-allowed':'grab'):'pointer'):'default';return}
+  if(!P.has(e.pointerId)){const it=items[cur],tb=it._tb;cv.style.cursor=tb&&inR(p,tb)?'move':inR(p,lay().f)?(it.img?(items[cur].lock?'not-allowed':'grab'):'pointer'):'default';return}
   P.set(e.pointerId,p);if(!drag)return;const it=items[cur];
   if(drag.m==='pinch'){if(P.size<2)return;const [a,b]=[...P.values()],c=mid(a,b),[,,fw,fh]=lay().f;zoomAt(dist(a,b)/drag.d,c.x,c.y);it.ox+=(c.x-drag.c.x)/fw;it.oy+=(c.y-drag.c.y)/fh;drag.d=dist(a,b);drag.c=c;draw(false);return}
   const dx=p.x-drag.p.x,dy=p.y-drag.p.y;drag.p=p;if(dist(p,drag.s)>6)drag.moved=true;
@@ -416,13 +417,13 @@ const up=e=>{
   else if(P.size===0){drag=null;dragging=false;draw()}
 };
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-cv.addEventListener('wheel',e=>{if(!items[cur].img||G.lock)return;e.preventDefault();const p=pt(e);zoomAt(Math.exp(-e.deltaY*.0015),p.x,p.y);draw(false);clearTimeout(tt);tt=setTimeout(()=>{drawThumbs();buildSlots()},250);schedCk()},{passive:false});
+cv.addEventListener('wheel',e=>{if(!items[cur].img||items[cur].lock)return;e.preventDefault();const p=pt(e);zoomAt(Math.exp(-e.deltaY*.0015),p.x,p.y);draw(false);clearTimeout(tt);tt=setTimeout(()=>{drawThumbs();buildSlots()},250);schedCk()},{passive:false});
 
 /* files */
 const loadImg=f=>new Promise((res,rej)=>{const url=URL.createObjectURL(f),im=new Image();im.onload=()=>res({im,url});im.onerror=()=>{URL.revokeObjectURL(url);rej()};im.src=url});
 async function setImg(i,f){
   try{const {im,url}=await loadImg(f),it=items[i];
-    if(it.sample)it.text='';Object.assign(it,{img:im,url,s:1,ox:0,oy:0,tx:0,ty:0,sample:false});
+    if(it.sample)it.text='';Object.assign(it,{img:im,url,s:1,ox:0,oy:0,tx:0,ty:0,sample:false,lock:false});
     const nm=f.name?f.name.replace(/\.[^.]+$/,''):'';if(!it.text&&/[㐀-鿿]/.test(nm))it.text=nm.slice(0,20);return true}
   catch(e){toast('有一個檔案讀不出來，請換一張圖片');return false}
 }
@@ -433,7 +434,7 @@ async function addFiles(list,replaceCur){
     if(!(replaceCur&&first===null)){while(i<items.length&&!empty(i))i++;if(i>=items.length){if(items.length>=12){toast('最多 12 格，其餘圖片沒有放入');break}items.push(mk(ST()))}}
     if(await setImg(i,f)&&first===null)first=i;i++;
   }
-  if(first!==null)cur=first;$('txt').value=items[cur].text;sync();fontLoad();draw();
+  if(first!==null)cur=first;$('txt').value=items[cur].text;sync();syncLock();fontLoad();draw();
   if(fs.length>1)toast(`已放入 ${fs.length} 張圖片`);
 }
 $('bPick').onclick=()=>$('f1').click();
