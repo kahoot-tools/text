@@ -71,6 +71,8 @@ input[type=range]{accent-color:var(--acc);width:100%;height:26px;margin:0}
 .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
 textarea{display:block;width:100%;font:inherit;font-size:18px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;resize:vertical}
 .follow{font-size:12px;color:var(--mute);margin:-2px 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.follow button{min-height:30px;padding:0 10px;font-size:12px}
+.csize{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:var(--mute)}.csize input{width:84px;min-height:38px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:0 8px}
+.rh{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;cursor:nwse-resize;background:#46178f;border:3px solid #fff;border-radius:7px;box-shadow:0 2px 8px rgba(0,0,0,.35);z-index:3;touch-action:none}
 .tpl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .tpl button{min-height:0;padding:4px;display:flex;flex-direction:column;gap:2px;align-items:center;font-size:12px;border-width:2px;white-space:normal;line-height:1.2}
 .tpl canvas{width:100%;height:auto;border-radius:3px;background:repeating-conic-gradient(#4a4a4a 0 25%,#5a5a5a 0 50%) 0 0/8px 8px}
@@ -97,7 +99,8 @@ details.sty[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
 .colors{display:grid;gap:8px;margin-top:12px}
 .crow{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}.crow>span{width:2.6em;flex:none}
 .crow input{width:40px;height:40px;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--card);cursor:pointer;flex:none}
-.quick{display:flex;gap:5px;flex-wrap:wrap}.quick button{width:30px;min-height:30px;height:30px;padding:0;border-radius:50%;border:2px solid var(--line);background:var(--q)}.quick button.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--card) inset}
+.quick{display:flex;gap:5px;flex-wrap:wrap}.quick button{width:30px;min-height:30px;height:30px;padding:0;border-radius:50%;border:2px solid var(--line);background:var(--q)}.quick .qt{background:repeating-conic-gradient(#bbb 0 25%,#fff 0 50%) 0 0/10px 10px}
+.quick button.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--card) inset}
 .sw{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
 .sw input{width:40px;height:40px;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--card);cursor:pointer}
 .pf{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px;display:grid;gap:8px;border-radius:0 0 16px 16px}
@@ -134,6 +137,7 @@ details.sty[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
 <section class="card stage">
   <div class="slots" id="slots" aria-label="選項"></div>
   <div class="cv" id="cvWrap"><canvas id="cv" width="1200" height="900" aria-label="預覽"></canvas>
+    <div class="rh" id="rh" hidden title="拖曳調整尺寸" aria-label="拖曳調整尺寸"></div>
     <div class="ov">
       <button id="bUndo" title="復原（Ctrl+Z）" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>復原</button>
       <button id="bLock" title="只鎖定這一格的圖片，不會被拖曳或縮放" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path id="shackle" d="M8 11V7a4 4 0 0 1 8 0"/></svg><span id="lockTxt">鎖定圖片</span></button>
@@ -157,6 +161,7 @@ details.sty[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
 
     <h2>尺寸比例<small>所有選項共用</small></h2>
     <div class="seg" id="ratio"></div>
+    <div class="csize" id="csize" hidden><label>寬 <input type="number" id="cw" min="200" max="3000" step="10"></label><span>×</span><label>高 <input type="number" id="ch" min="200" max="3000" step="10"></label><span>px，也可以拖曳預覽圖右下角調整</span></div>
 
     <details class="sty" id="sty">
       <summary>文字樣式<small>字型、方向、位置、大小、間距、顏色</small></summary>
@@ -232,9 +237,9 @@ const TPL={
 
 /* global settings + default style for new options */
 const BASE={tpl:'plain',font:0,scale:100,ls:0,lh:100,accent:'#46178f',bg:'#ffffff',alpha:.75,...TPL.plain.d};
-let G={ratio:'3:2',fmt:'png',st:{...BASE}};
-try{const s=JSON.parse(localStorage.getItem('kahoot-optimg3')||'{}');if(s.ratio)G.ratio=s.ratio;if(s.fmt)G.fmt=s.fmt;if(s.st)G.st={...BASE,...s.st}}catch(e){}
-if(!RAT[G.ratio])G.ratio='3:2';if(!TPL[G.st.tpl])G.st.tpl='plain';if(!FONTS[G.st.font])G.st.font=0;
+let G={cw:1200,ch:800,ratio:'3:2',fmt:'png',st:{...BASE}};
+try{const s=JSON.parse(localStorage.getItem('kahoot-optimg3')||'{}');if(s.ratio)G.ratio=s.ratio;if(s.cw>0&&s.ch>0){G.cw=s.cw;G.ch=s.ch}if(s.fmt)G.fmt=s.fmt;if(s.st)G.st={...BASE,...s.st}}catch(e){}
+if(!RAT[G.ratio]&&G.ratio!=='custom')G.ratio='3:2';if(!TPL[G.st.tpl])G.st.tpl='plain';if(!FONTS[G.st.font])G.st.font=0;
 const store=()=>{G.st={...items[cur].st};try{localStorage.setItem('kahoot-optimg3',JSON.stringify(G))}catch(e){}};
 
 const mk=st=>({own:false,lock:false,img:null,url:'',s:1,ox:0,oy:0,text:'',tx:0,ty:0,sample:false,_tb:null,st:{...(st||G.st)}});
@@ -250,7 +255,8 @@ const SC=[
 ];
 SC.forEach(([t,svg],i)=>{const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">'+svg+'</svg>');const im=new Image();im.onload=()=>{if(items[i].sample)draw()};im.src=url;Object.assign(items[i],{img:im,url,text:t,sample:true})});
 
-const dims=()=>RAT[G.ratio];
+const dims=()=>G.ratio==='custom'?[G.cw,G.ch]:RAT[G.ratio];
+const isTr=st=>{const T=TPL[st.tpl];return !!T.tr||(T.u.includes('bg')&&st.bg==='transparent')};
 const lay=()=>{const [W,H]=dims();return TPL[ST().tpl].L(W,H,ST())};
 const fam=st=>{const f=FONTS[st.font]||FONTS[0];return[f[1],f[0]?`"${f[0]}",${FB}`:FB]};
 let dragging=false;
@@ -258,7 +264,7 @@ let dragging=false;
 function render(c,W,H,it,st,pv){
   const x=c.getContext('2d'),T=TPL[st.tpl],L=T.L(W,H,st);
   x.clearRect(0,0,W,H);
-  if(!T.tr){x.fillStyle=T.u.includes('bg')?st.bg:'#ffffff';x.fillRect(0,0,W,H)}
+  if(!isTr(st)){x.fillStyle=T.u.includes('bg')?st.bg:'#ffffff';x.fillRect(0,0,W,H)}
   const [fx,fy,fw,fh]=L.f;
   x.save();x.beginPath();x.rect(fx,fy,fw,fh);x.clip();
   const im=it.img;
@@ -307,7 +313,7 @@ function drawText(x,W,H,L,txt,st,it){
 /* drawing schedule */
 let raf=0,tt=0;
 function draw(full=true){
-  if(!raf)raf=requestAnimationFrame(()=>{raf=0;const [W,H]=dims();if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}render(cv,W,H,items[cur],ST(),true);syncZoom()});
+  if(!raf)raf=requestAnimationFrame(()=>{raf=0;const [W,H]=dims();if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}render(cv,W,H,items[cur],ST(),true);syncZoom();posRH()});
   if(full){clearTimeout(tt);tt=setTimeout(()=>{drawThumbs();buildSlots()},120);schedCk()}
 }
 function drawThumbs(){
@@ -330,7 +336,7 @@ function select(i){cur=i;$('txt').value=items[cur].text;sync();syncLock();draw()
 const segs=(id,list,get,set)=>{const el=$(id);el.innerHTML=list.map(([v,l])=>`<button data-v="${v}">${l}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);if(id==='dir')touched();sync();draw()}};
 $('tpl').innerHTML=Object.keys(TPL).map(k=>`<button data-k="${k}"><canvas width="160" height="120"></canvas>${TPL[k].n}</button>`).join('');
 $('tpl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,st=ST();st.tpl=k;Object.assign(st,TPL[k].d);items[cur].tx=items[cur].ty=0;touched(1);sync();draw()};
-segs('ratio',Object.keys(RAT).map(r=>[r,r]),null,v=>G.ratio=v);
+segs('ratio',[...Object.keys(RAT).map(r=>[r,r]),['custom','自訂']],null,v=>{if(v==='custom'&&G.ratio!=='custom'){const d=dims();G.cw=d[0];G.ch=d[1]}G.ratio=v});
 segs('dir',[['h','橫書'],['v','直書']],null,v=>ST().dir=v);
 segs('fmt',[['png','PNG'],['jpg','JPG']],null,v=>G.fmt=v);
 $('align').innerHTML=['t','m','b'].flatMap(v=>['l','c','r'].map(h=>`<button data-v="${v}${h}" aria-label="${{t:'上',m:'中',b:'下'}[v]}${{l:'左',c:'中',r:'右'}[h]}"></button>`)).join('');
@@ -361,39 +367,50 @@ $('sty').addEventListener('dblclick',e=>e.stopPropagation());
 function sync(){
   const st=ST(),T=TPL[st.tpl];
   for(const b of $('tpl').children)b.classList.toggle('on',b.dataset.k===st.tpl);
+  $('csize').hidden=G.ratio!=='custom';$('cw').value=G.cw;$('ch').value=G.ch;
   [['ratio',G.ratio],['dir',st.dir],['fmt',G.fmt],['align',st.align]].forEach(([id,val])=>{for(const b of $(id).children)b.classList.toggle('on',b.dataset.v===val)});
   $('font').value=st.font;
   ['scale','sw','ls','lh','alpha'].forEach(k=>{$(k).value=st[k];$('o_'+k).textContent=FMT[k](st[k])});
-  $('color').value=st.color;$('stroke').value=st.stroke;$('accent').value=st.accent;$('bgc').value=st.bg;
+  $('color').value=st.color;$('stroke').value=st.stroke;$('accent').value=st.accent;if(st.bg!=='transparent')$('bgc').value=st.bg;
   document.querySelectorAll('.quick').forEach(q=>{const v=(st[QK[q.dataset.for]]||'').toLowerCase();for(const b of q.children)b.classList.toggle('on',b.dataset.c===v)});
   document.querySelectorAll('[data-u]').forEach(el=>el.hidden=!T.u.includes(el.dataset.u));
   $('alignLbl').textContent=T.band?'位置（上下＝色條）':'位置';
   $('curName').textContent='選項'+(cur+1);$('curDot').style.setProperty('--c',KC[cur%4]);
   const [W,H]=dims();
   syncFollow();
-  $('note').textContent=`「套用全部」會把這格的版型和文字樣式套到所有選項。輸出尺寸 ${W}×${H} px`+(T.tr?'。透明版型一律存成 PNG，放進 Kahoot 會透出選項底色。':'');
+  $('note').textContent=`「套用全部」會把這格的版型和文字樣式套到所有選項。輸出尺寸 ${W}×${H} px`+(isTr(st)?'。透明版型一律存成 PNG，放進 Kahoot 會透出選項底色。':'');
   store();
 }
 const QC=[['#000000','黑'],['#ffffff','白'],['#e21b3c','紅'],['#1368ce','藍'],['#d89e00','黃'],['#26890c','綠']];
 const QK={color:'color',stroke:'stroke',accent:'accent',bgc:'bg'};
-document.querySelectorAll('.quick').forEach(q=>{q.innerHTML=QC.map(([c,n])=>`<button style="--q:${c}" data-c="${c}" aria-label="${n}色" title="${n}"></button>`).join('');
-  q.onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=q.dataset.for;ST()[QK[id]]=b.dataset.c;$(id).value=b.dataset.c;if(id==='stroke'&&!ST().sw){ST().sw=10}touched();sync();draw()}});
+document.querySelectorAll('.quick').forEach(q=>{q.innerHTML=QC.map(([c,n])=>`<button style="--q:${c}" data-c="${c}" aria-label="${n}色" title="${n}"></button>`).join('')+(q.dataset.for==='bgc'?'<button class="qt" data-c="transparent" aria-label="透明" title="透明"></button>':'');
+  q.onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=q.dataset.for;ST()[QK[id]]=b.dataset.c;if(b.dataset.c!=='transparent')$(id).value=b.dataset.c;if(id==='stroke'&&!ST().sw){ST().sw=10}touched();sync();draw()}});
 $('bAll').onclick=()=>{const st=ST();items.forEach((it,i)=>{it.own=false;if(i!==cur){it.st={...st};it.tx=it.ty=0}});syncFollow();draw();toast(`已把版型和文字樣式套用到全部 ${items.length} 格`)};
 
 /* undo history: snapshot after each change settles */
 let iid=0;const idOf=im=>im?(im._id||(im._id=++iid)):0;
-const snap=()=>({cur,ratio:G.ratio,items:items.map(i=>({...i,st:{...i.st},_tb:null}))});
-const keyOf=sn=>JSON.stringify([sn.cur,sn.ratio,sn.items.map(i=>[idOf(i.img),i.s,i.ox,i.oy,i.text,i.tx,i.ty,i.sample,i.st,i.lock,i.own])]);
+const snap=()=>({cur,ratio:G.ratio,cw:G.cw,ch:G.ch,items:items.map(i=>({...i,st:{...i.st},_tb:null}))});
+const keyOf=sn=>JSON.stringify([sn.cur,sn.ratio,sn.cw,sn.ch,sn.items.map(i=>[idOf(i.img),i.s,i.ox,i.oy,i.text,i.tx,i.ty,i.sample,i.st,i.lock,i.own])]);
 const HIST=[];let lastSn=null,lastKey='',ckT=0;
 function schedCk(){clearTimeout(ckT);ckT=setTimeout(checkpoint,350)}
 function checkpoint(){if(drag)return schedCk();const sn=snap(),k=keyOf(sn);if(lastSn&&k!==lastKey){HIST.push(lastSn);if(HIST.length>60)HIST.shift()}lastSn=sn;lastKey=k;$('bUndo').disabled=!HIST.length}
 function undo(){clearTimeout(ckT);checkpoint();const sn=HIST.pop();if(!sn){toast('沒有可以復原的步驟');return}
-  items=sn.items.map(i=>({...i,st:{...i.st}}));cur=Math.min(sn.cur,items.length-1);G.ratio=sn.ratio;lastSn=snap();lastKey=keyOf(lastSn);
+  items=sn.items.map(i=>({...i,st:{...i.st}}));cur=Math.min(sn.cur,items.length-1);G.ratio=sn.ratio;G.cw=sn.cw;G.ch=sn.ch;lastSn=snap();lastKey=keyOf(lastSn);
   $('txt').value=items[cur].text;$('bUndo').disabled=!HIST.length;fontOpts();sync();syncLock();draw();clearTimeout(ckT)}
 $('bUndo').onclick=undo;
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){const t=e.target;if(t&&(t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&t.type==='text')))return;e.preventDefault();undo()}});
 function syncLock(){const b=$('bLock');b.classList.toggle('lk',items[cur].lock);b.setAttribute('aria-pressed',items[cur].lock);$('lockTxt').textContent=items[cur].lock?'已鎖定':'鎖定圖片';$('shackle').setAttribute('d',items[cur].lock?'M8 11V7a4 4 0 0 1 8 0v4':'M8 11V7a4 4 0 0 1 7.5-2');cv.style.touchAction=items[cur].lock?'pan-y':'none';$('zoom').disabled=items[cur].lock;['bFill','bFit'].forEach(id=>$(id).disabled=items[cur].lock)}
 $('bLock').onclick=()=>{const it=items[cur];it.lock=!it.lock;syncLock();draw();toast(it.lock?`選項${cur+1} 的圖片已鎖定，不會被拖曳或縮放`:`選項${cur+1} 已解除鎖定`)};
+
+/* custom size: number boxes + drag handle at the preview's corner */
+const clampS=v=>Math.max(200,Math.min(3000,Math.round(v)));
+function posRH(){const h=$('rh'),on=G.ratio==='custom';h.hidden=!on;if(!on)return;h.style.left=(cv.offsetLeft+cv.offsetWidth)+'px';h.style.top=(cv.offsetTop+cv.offsetHeight)+'px'}
+new ResizeObserver(posRH).observe($('cvWrap'));
+['cw','ch'].forEach(id=>{$(id).onchange=e=>{const v=+e.target.value;if(!(v>0)){sync();return}G[id]=clampS(v);sync();draw()}});
+{let R=null;const h=$('rh');
+ h.addEventListener('pointerdown',e=>{e.preventDefault();h.setPointerCapture(e.pointerId);R={x:e.clientX,y:e.clientY,W:G.cw,H:G.ch,k:cv.width/cv.getBoundingClientRect().width}});
+ h.addEventListener('pointermove',e=>{if(!R)return;G.cw=clampS(R.W+(e.clientX-R.x)*R.k);G.ch=clampS(R.H+(e.clientY-R.y)*R.k);$('cw').value=G.cw;$('ch').value=G.ch;draw(false)});
+ const end=()=>{if(!R)return;R=null;sync();draw()};h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)}
 
 /* image transform */
 function syncZoom(){const it=items[cur];$('zoom').value=Math.log(it.s);$('zv').textContent=Math.round(it.s*100)+'%'}
@@ -487,7 +504,7 @@ function zip(fs){
 }
 async function blobOf(i){
   const [W,H]=dims(),c=document.createElement('canvas'),it=items[i];c.width=W;c.height=H;render(c,W,H,it,it.st,false);
-  const png=G.fmt==='png'||TPL[it.st.tpl].tr;
+  const png=G.fmt==='png'||isTr(it.st);
   const blob=await new Promise(r=>c.toBlob(r,png?'image/png':'image/jpeg',.92));
   return{blob,ext:png?'png':'jpg'};
 }
