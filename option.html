@@ -70,6 +70,7 @@ input[type=range]{accent-color:var(--acc);width:100%;height:26px;margin:0}
 .panel h2 small{font-weight:400;color:var(--mute);font-size:12px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
 textarea{display:block;width:100%;font:inherit;font-size:18px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;resize:vertical}
+.follow{font-size:12px;color:var(--mute);margin:-2px 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.follow button{min-height:30px;padding:0 10px;font-size:12px}
 .tpl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .tpl button{min-height:0;padding:4px;display:flex;flex-direction:column;gap:2px;align-items:center;font-size:12px;border-width:2px;white-space:normal;line-height:1.2}
 .tpl canvas{width:100%;height:auto;border-radius:3px;background:repeating-conic-gradient(#4a4a4a 0 25%,#5a5a5a 0 50%) 0 0/8px 8px}
@@ -151,6 +152,7 @@ details.sty[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
     <textarea id="txt" rows="2" placeholder="例如：胡蘿蔔"></textarea>
 
     <h2>版型</h2>
+    <p class="follow" id="follow"></p>
     <div class="tpl" id="tpl"></div>
 
     <h2>尺寸比例<small>所有選項共用</small></h2>
@@ -227,7 +229,7 @@ try{const s=JSON.parse(localStorage.getItem('kahoot-optimg3')||'{}');if(s.ratio)
 if(!RAT[G.ratio])G.ratio='3:2';if(!TPL[G.st.tpl])G.st.tpl='plain';if(!FONTS[G.st.font])G.st.font=0;
 const store=()=>{G.st={...items[cur].st};try{localStorage.setItem('kahoot-optimg3',JSON.stringify(G))}catch(e){}};
 
-const mk=st=>({lock:false,img:null,url:'',s:1,ox:0,oy:0,text:'',tx:0,ty:0,sample:false,_tb:null,st:{...(st||G.st)}});
+const mk=st=>({own:false,lock:false,img:null,url:'',s:1,ox:0,oy:0,text:'',tx:0,ty:0,sample:false,_tb:null,st:{...(st||G.st)}});
 let items=[mk(),mk(),mk(),mk()],cur=0;
 const ST=()=>items[cur].st;
 
@@ -311,20 +313,27 @@ function buildSlots(){
     const ph=document.createElement('span');ph.className='ph';if(it.url)ph.style.backgroundImage=`url("${it.url}")`;else ph.innerHTML=`<svg viewBox="0 0 24 24">${SH[i%4]}</svg>`;
     const sp=document.createElement('span');sp.textContent=(it.text||'').split('\n')[0]||('選項'+(i+1));
     b.append(ph,sp);if(it.lock){const k=document.createElement('i');k.className='lki';k.title='圖片已鎖定';k.innerHTML='<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="#fff" stroke-width="2.6"/></svg>';b.append(k)}b.onclick=()=>select(i);el.append(b)});
-  if(items.length<12){const a=document.createElement('button');a.className='add';a.textContent='＋';a.title='新增一格';a.setAttribute('aria-label','新增一格');a.onclick=()=>{items.push(mk(ST()));select(items.length-1)};el.append(a)}
+  if(items.length<12){const a=document.createElement('button');a.className='add';a.textContent='＋';a.title='新增一格';a.setAttribute('aria-label','新增一格');a.onclick=()=>{items.push(mk(items[0].st));select(items.length-1)};el.append(a)}
   $('sampleNote').hidden=!items.some(i=>i.sample);
 }
 function select(i){cur=i;$('txt').value=items[cur].text;sync();syncLock();draw()}
 
 /* controls */
-const segs=(id,list,get,set)=>{const el=$(id);el.innerHTML=list.map(([v,l])=>`<button data-v="${v}">${l}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);sync();draw()}};
+const segs=(id,list,get,set)=>{const el=$(id);el.innerHTML=list.map(([v,l])=>`<button data-v="${v}">${l}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);if(id==='dir')touched();sync();draw()}};
 $('tpl').innerHTML=Object.keys(TPL).map(k=>`<button data-k="${k}"><canvas width="160" height="120"></canvas>${TPL[k].n}</button>`).join('');
-$('tpl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,st=ST();st.tpl=k;Object.assign(st,TPL[k].d);items[cur].tx=items[cur].ty=0;sync();draw()};
+$('tpl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,st=ST();st.tpl=k;Object.assign(st,TPL[k].d);items[cur].tx=items[cur].ty=0;touched(1);sync();draw()};
 segs('ratio',Object.keys(RAT).map(r=>[r,r]),null,v=>G.ratio=v);
 segs('dir',[['h','橫書'],['v','直書']],null,v=>ST().dir=v);
 segs('fmt',[['png','PNG'],['jpg','JPG']],null,v=>G.fmt=v);
 $('align').innerHTML=['t','m','b'].flatMap(v=>['l','c','r'].map(h=>`<button data-v="${v}${h}" aria-label="${{t:'上',m:'中',b:'下'}[v]}${{l:'左',c:'中',r:'右'}[h]}"></button>`)).join('');
-$('align').onclick=e=>{const b=e.target.closest('button');if(!b)return;ST().align=b.dataset.v;items[cur].tx=items[cur].ty=0;sync();draw()};
+$('align').onclick=e=>{const b=e.target.closest('button');if(!b)return;ST().align=b.dataset.v;items[cur].tx=items[cur].ty=0;touched(1);sync();draw()};
+/* option 1 leads: its style flows to every option not changed by hand */
+function follow(reset){const lead=items[0];items.forEach((it,i)=>{if(i&&!it.own){it.st={...lead.st};if(reset){it.tx=it.ty=0}}})}
+function touched(reset){if(cur===0)follow(reset);else items[cur].own=true;syncFollow()}
+function syncFollow(){const el=$('follow'),it=items[cur];el.textContent='';
+  if(cur===0){const n=items.filter((x,i)=>i&&!x.own).length;el.textContent=n?`這格的版型和文字樣式會自動套用到其他 ${n} 個沒手動改過的選項`:'其他選項都已手動修改，按「套用全部」可統一'}
+  else if(it.own){el.append('這格已手動修改，不跟著選項1 變動');const b=document.createElement('button');b.textContent='改回跟著選項1';b.onclick=()=>{it.own=false;it.st={...items[0].st};it.tx=it.ty=0;sync();syncFollow();draw()};el.append(b)}
+  else el.textContent='跟著選項1 的版型和文字樣式，手動修改後這格就會獨立'}
 const fontOpts=()=>{const el=$('font');el.textContent='';FONTS.forEach((f,i)=>{const o=document.createElement('option');o.value=i;o.textContent=f[2];el.append(o)});el.value=ST().font};
 fontOpts();
 let fcount=0;
@@ -333,12 +342,12 @@ $('fF').onchange=async e=>{
   const fs=[...e.target.files];e.target.value='';let last=-1,bad=0;
   for(const f of fs){try{const fam='UserFont'+(++fcount),ff=new FontFace(fam,await f.arrayBuffer());await ff.load();document.fonts.add(ff);
     FONTS.push([fam,400,'自訂：'+f.name.replace(/\.[^.]+$/,'').slice(0,24)]);last=FONTS.length-1}catch(err){bad++}}
-  if(last>=0){ST().font=last;fontOpts();sync();draw();toast(bad?`已加入字體，${bad} 個檔案讀不出來`:'已加入字體並套用到這格')}
+  if(last>=0){ST().font=last;touched();fontOpts();sync();draw();toast(bad?`已加入字體，${bad} 個檔案讀不出來`:'已加入字體並套用到這格')}
   else if(fs.length)toast('這個字體檔讀不出來，請換 TTF、OTF 或 WOFF 檔');
 };
-$('font').onchange=e=>{ST().font=+e.target.value;sync();fontLoad();draw()};
+$('font').onchange=e=>{ST().font=+e.target.value;touched();sync();fontLoad();draw()};
 const FMT={scale:v=>v+'%',sw:v=>v,ls:v=>v,lh:v=>v+'%',alpha:v=>Math.round(v*100)+'%'};
-[['scale','scale',Number],['sw','sw',Number],['ls','ls',Number],['lh','lh',Number],['alpha','alpha',Number],['color','color',String],['stroke','stroke',String],['accent','accent',String],['bgc','bg',String]].forEach(([id,k,fn])=>{$(id).oninput=e=>{ST()[k]=fn(e.target.value);if($('o_'+id))$('o_'+id).textContent=FMT[id](ST()[k]);store();draw()}});
+[['scale','scale',Number],['sw','sw',Number],['ls','ls',Number],['lh','lh',Number],['alpha','alpha',Number],['color','color',String],['stroke','stroke',String],['accent','accent',String],['bgc','bg',String]].forEach(([id,k,fn])=>{$(id).oninput=e=>{ST()[k]=fn(e.target.value);if($('o_'+id))$('o_'+id).textContent=FMT[id](ST()[k]);touched();store();draw()}});
 $('sty').addEventListener('dblclick',e=>e.stopPropagation());
 
 function sync(){
@@ -353,19 +362,20 @@ function sync(){
   $('alignLbl').textContent=T.band?'位置（上下＝色條）':'位置';
   $('curName').textContent='選項'+(cur+1);$('curDot').style.setProperty('--c',KC[cur%4]);
   const [W,H]=dims();
+  syncFollow();
   $('note').textContent=`「套用全部」會把這格的版型和文字樣式套到所有選項。輸出尺寸 ${W}×${H} px`+(T.tr?'。透明版型一律存成 PNG，放進 Kahoot 會透出選項底色。':'');
   store();
 }
 const QC=[['#000000','黑'],['#ffffff','白'],['#e21b3c','紅'],['#1368ce','藍'],['#d89e00','黃'],['#26890c','綠']];
 const QK={color:'color',stroke:'stroke',accent:'accent',bgc:'bg'};
 document.querySelectorAll('.quick').forEach(q=>{q.innerHTML=QC.map(([c,n])=>`<button style="--q:${c}" data-c="${c}" aria-label="${n}色" title="${n}"></button>`).join('');
-  q.onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=q.dataset.for;ST()[QK[id]]=b.dataset.c;$(id).value=b.dataset.c;if(id==='stroke'&&!ST().sw){ST().sw=10}sync();draw()}});
-$('bAll').onclick=()=>{const st=ST();items.forEach((it,i)=>{if(i!==cur){it.st={...st};it.tx=it.ty=0}});draw();toast(`已把版型和文字樣式套用到全部 ${items.length} 格`)};
+  q.onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=q.dataset.for;ST()[QK[id]]=b.dataset.c;$(id).value=b.dataset.c;if(id==='stroke'&&!ST().sw){ST().sw=10}touched();sync();draw()}});
+$('bAll').onclick=()=>{const st=ST();items.forEach((it,i)=>{it.own=false;if(i!==cur){it.st={...st};it.tx=it.ty=0}});syncFollow();draw();toast(`已把版型和文字樣式套用到全部 ${items.length} 格`)};
 
 /* undo history: snapshot after each change settles */
 let iid=0;const idOf=im=>im?(im._id||(im._id=++iid)):0;
 const snap=()=>({cur,ratio:G.ratio,items:items.map(i=>({...i,st:{...i.st},_tb:null}))});
-const keyOf=sn=>JSON.stringify([sn.cur,sn.ratio,sn.items.map(i=>[idOf(i.img),i.s,i.ox,i.oy,i.text,i.tx,i.ty,i.sample,i.st,i.lock])]);
+const keyOf=sn=>JSON.stringify([sn.cur,sn.ratio,sn.items.map(i=>[idOf(i.img),i.s,i.ox,i.oy,i.text,i.tx,i.ty,i.sample,i.st,i.lock,i.own])]);
 const HIST=[];let lastSn=null,lastKey='',ckT=0;
 function schedCk(){clearTimeout(ckT);ckT=setTimeout(checkpoint,350)}
 function checkpoint(){if(drag)return schedCk();const sn=snap(),k=keyOf(sn);if(lastSn&&k!==lastKey){HIST.push(lastSn);if(HIST.length>60)HIST.shift()}lastSn=sn;lastKey=k;$('bUndo').disabled=!HIST.length}
@@ -431,7 +441,7 @@ async function addFiles(list,replaceCur){
   const fs=[...list].filter(f=>/^image\//.test(f.type));if(!fs.length){toast('請選擇圖片檔');return}
   const empty=i=>!items[i].img||items[i].sample;let i=cur,first=null;
   for(const f of fs){
-    if(!(replaceCur&&first===null)){while(i<items.length&&!empty(i))i++;if(i>=items.length){if(items.length>=12){toast('最多 12 格，其餘圖片沒有放入');break}items.push(mk(ST()))}}
+    if(!(replaceCur&&first===null)){while(i<items.length&&!empty(i))i++;if(i>=items.length){if(items.length>=12){toast('最多 12 格，其餘圖片沒有放入');break}items.push(mk(items[0].st))}}
     if(await setImg(i,f)&&first===null)first=i;i++;
   }
   if(first!==null)cur=first;$('txt').value=items[cur].text;sync();syncLock();fontLoad();draw();
