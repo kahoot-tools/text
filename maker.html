@@ -123,10 +123,17 @@ body:not([data-tab=""]) .panel{display:flex}
 .warn{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#e21b3c;color:#fff;font-size:13px;font-weight:700;padding:5px 14px;border-radius:16px;white-space:nowrap;pointer-events:none}
 .hb.ic{width:38px;padding:0;justify-content:center}
 .seg .on,.nine .on,.fonts .on{border-color:var(--acc);background:var(--soft);font-weight:700}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);flex:none;gap:2px;background:var(--card);border-bottom:1px solid var(--line);border-radius:16px 16px 0 0;padding:8px;box-shadow:0 6px 22px rgba(40,10,90,.1);position:relative;z-index:1}
-body[data-tab=text] section[data-tab=text],body[data-tab=edit] section[data-tab=edit],body[data-tab=img] section[data-tab=img],body[data-tab=style] section[data-tab=style]{display:block}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);flex:none;gap:2px;background:var(--card);border-bottom:1px solid var(--line);border-radius:16px 16px 0 0;padding:8px;box-shadow:0 6px 22px rgba(40,10,90,.1);position:relative;z-index:1}
+body[data-tab=text] section[data-tab=text],body[data-tab=edit] section[data-tab=edit],body[data-tab=img] section[data-tab=img],body[data-tab=style] section[data-tab=style],body[data-tab=tpl] section[data-tab=tpl]{display:block}
 .in{padding:14px 16px}.panel h2.gap,[data-p]+[data-p]{margin-top:18px}
 .sub{display:none}
+.tpl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tpl button{min-height:0;padding:4px;display:flex;flex-direction:column;gap:3px;align-items:center;font-size:12px;border-width:2px;line-height:1.3}
+.tpl canvas{width:100%;height:auto;border-radius:3px;background:repeating-conic-gradient(#fff 0 25%,#e3e3e6 0 50%) 0 0/8px 8px}
+.tpl .on{border-color:var(--acc);background:var(--soft);font-weight:700}
+#panel h2.th{align-items:center}.th label{font-weight:400;font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.th input{width:64px;min-height:34px;font:inherit;font-size:16px;text-align:center;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:0 4px}
+#txt2{margin-top:8px}.crow+.crow{margin-top:8px}#shr{margin-top:6px}
 .fonts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:6px}
 .fonts button{min-height:0;padding:3px;border-width:2px;font-size:12px;line-height:1.3;display:grid;gap:2px;justify-items:center;overflow:hidden}
 .bgx{margin-top:10px;min-height:42px}.fn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -142,7 +149,7 @@ body[data-tab=text] section[data-tab=text],body[data-tab=edit] section[data-tab=
   .tabs{border-radius:0;box-shadow:none;border-bottom:0;border-top:1px solid var(--line);padding:3px 4px max(3px,env(safe-area-inset-bottom))}
   .sub{display:flex;gap:4px;position:sticky;top:0;z-index:2;background:var(--card);padding:6px 12px 0;border-bottom:1px solid var(--line)}
   .sub button{border:0;border-radius:0;background:none;padding:0 12px;min-height:38px;color:var(--mute)}.sub .on{color:var(--acc);font-weight:700;box-shadow:inset 0 -3px var(--acc)}
-  textarea{height:62px;font-size:16px;line-height:1.4;resize:none}
+  textarea{height:58px;font-size:16px;line-height:1.4;resize:none}
   .thumbs{flex-wrap:nowrap;overflow-x:auto;padding:2px;margin:8px 0 4px}.thumbs button{flex:none;width:46px;min-height:46px}
   .wide{margin-top:10px}.layer{margin-top:8px}
 }
@@ -156,7 +163,7 @@ body[data-tab=text] section[data-tab=text],body[data-tab=edit] section[data-tab=
 <div><h1>題目圖片製作</h1><p>打上題目、放圖片、調整版面，做好 Kahoot 的題目圖</p></div>
 <div class="acts">
   <button class="hb ic" id="bUndo" aria-label="復原" title="復原（Ctrl+Z）" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
-  <button class="hb sv" id="bMenu" aria-haspopup="true" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>儲存</button>
+  <button class="hb sv" id="bMenu" aria-haspopup="true" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>下載</button>
   <div class="menu" id="menu" hidden>
     <span class="lbl">檔案格式</span><div class="seg" id="fmt"><button data-v="png">PNG</button><button data-v="jpg">JPG</button></div>
     <button class="pri" id="bSave">下載圖片</button>
@@ -170,7 +177,7 @@ body[data-tab=text] section[data-tab=text],body[data-tab=edit] section[data-tab=
 <section class="card stage">
   <div class="cv" id="cvWrap"><canvas id="cv" width="1800" height="1200" aria-label="圖片預覽"></canvas>
     <div class="warn" id="warn" role="status" hidden>文字超出畫布，下載後會被切掉</div></div>
-  <p class="hint">拖曳圖片移動位置，拉右下角的圓點放大縮小，按 Delete 可刪除選取的圖片。也可以把圖片檔直接拖進預覽框。</p>
+  <p class="hint">拖曳圖片移動位置，拉右下角的圓點放大縮小，想快速排版可到「版面」直接套用，按 Delete 可刪除選取的圖片。也可以把圖片檔直接拖進預覽框。</p>
 </section>
 
 <aside class="card panel" id="panel">
@@ -197,35 +204,47 @@ body[data-tab=text] section[data-tab=text],body[data-tab=edit] section[data-tab=
   </div></section>
 
   <section data-tab="text"><div class="in">
-    <h2>文字內容<small>Enter 可換行</small></h2>
-    <textarea id="txt" rows="3" aria-label="文字內容" placeholder="在這裡輸入題目"></textarea>
+    <h2 class="th">文字內容<label>題號<input type="text" id="no" maxlength="4" autocomplete="off" placeholder="無"></label></h2>
+    <textarea id="txt" rows="3" aria-label="題目" placeholder="在這裡輸入題目，Enter 可換行"></textarea>
+    <textarea id="txt2" rows="2" aria-label="翻譯或補充" placeholder="翻譯或補充（可不填）"></textarea>
     <div class="grid2 txopt">
       <div><span class="lbl">位置</span><div class="nine" id="align"></div></div>
       <div><span class="lbl">大小</span>
         <div class="szr"><input type="range" id="size" min="16" max="300" step="1" aria-label="文字大小"><output id="o_size"></output></div>
-        <div class="seg tg"><button id="bold" aria-pressed="false">粗體</button><button id="wrap" aria-pressed="true">自動換行</button></div></div>
+        <div class="seg tg"><button id="bold" aria-pressed="false">粗體</button><button id="wrap" aria-pressed="true">自動換行</button></div>
+        <p class="note" id="shr" hidden>文字較多，已自動縮小放進版面</p></div>
     </div>
   </div></section>
 
   <section data-tab="style">
-    <div class="sub" id="sub"><button data-s="font">字體</button><button data-s="col">顏色</button><button data-s="siz">間距</button></div>
+    <div class="sub" id="sub"><button data-s="font">字體</button><button data-s="col">顏色</button><button data-s="siz">大小間距</button></div>
     <div class="in">
     <div data-p="font"><h2 class="pt">字體</h2>
       <div class="fonts" id="font"></div>
       <p class="note">可上傳 TTF、OTF、WOFF，重新開啟網頁需再上傳一次</p></div>
-    <div data-p="col"><h2 class="pt">文字顏色</h2>
-      <div class="crow"><input type="color" id="color" aria-label="文字顏色"><div class="quick" data-for="color"></div></div></div>
-    <div data-p="siz"><h2 class="pt">間距</h2>
+    <div data-p="col"><h2 class="pt">顏色</h2>
+      <div class="crow"><span>題目</span><input type="color" id="color" aria-label="題目顏色"><div class="quick" data-for="color"></div></div>
+      <div class="crow" id="rC2"><span>翻譯</span><input type="color" id="color2" aria-label="翻譯顏色"><div class="quick" data-for="color2"></div></div>
+      <div class="crow" id="rAc"><span id="acL">題號</span><input type="color" id="accent" aria-label="題號與裝飾顏色"><div class="quick" data-for="accent"></div></div>
+      <div class="crow" id="rPn"><span>底框</span><input type="color" id="panelc" aria-label="底框顏色"><div class="quick" data-for="panelc"></div></div></div>
+    <div data-p="siz"><h2 class="pt">大小間距</h2>
+      <label class="rng">翻譯大小<input type="range" id="r2" min="0.4" max="1.2" step="0.05"><output id="o_r2"></output></label>
       <label class="rng">行距<input type="range" id="lh" min="1" max="2.5" step="0.05"><output id="o_lh"></output></label>
       <label class="rng">邊距<input type="range" id="pad" min="0" max="300" step="5"><output id="o_pad"></output></label></div>
     </div>
   </section>
+
+  <section data-tab="tpl"><div class="in">
+    <h2>選一個版面直接套用<small>文字和圖片會保留</small></h2>
+    <div class="tpl" id="tpl"></div>
+  </div></section>
 </aside>
 <nav class="tabs" id="tabs" aria-label="編輯項目">
   <button data-t="edit"><svg viewBox="0 0 24 24"><path d="M7 2.5V17h14.5M2.5 7H17v14.5"/></svg>編輯</button>
   <button data-t="img"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5.5-5 3.5 3 3-2.5 4.5 4"/></svg>圖片</button>
   <button data-t="text"><svg viewBox="0 0 24 24"><path d="M5 7V4.5h14V7M12 4.5V20M9 20h6"/></svg>文字</button>
   <button data-t="style"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>樣式</button>
+  <button data-t="tpl"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16M3 14h12"/></svg>版面</button>
 </nav>
 </main>
 <footer class="site-foot"><div>© 2026 skyeva. All rights reserved.</div></footer>
@@ -241,69 +260,138 @@ const cv=$('cv'),ctx=cv.getContext('2d'),txt=$('txt');
 const RAT={'3:2':[1800,1200],'4:3':[1600,1200],'16:9':[1920,1080],'1:1':[1200,1200]};
 const FONTS=[['Noto Sans TC','思源黑體'],['Noto Serif TC','思源宋體'],['LXGW WenKai TC','霞鶩文楷'],['Iansui','芫荽手寫'],['Huninn','粉圓體'],['Chocolate Classical Sans','朱古力黑'],['Cactus Classical Serif','仙人掌明'],['Microsoft JhengHei','微軟正黑*'],['DFKai-SB','標楷體*'],['PMingLiU','新細明體*']];
 const FB='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+/* layouts: d = settings applied, r = text area, slots = picture areas [x,y,w,h], deco = drawn under the text, over = above pictures. Fractions of the canvas */
+const rr=(c,x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
+const box=(c,W,H,r)=>[r[0]*W,r[1]*H,r[2]*W,r[3]*H];
+const BASE={bg:'color',bgcolor:'#ffffff',panelc:'#ffffff',color:'#1f1f1f',color2:'#1e7b34',accent:'#f5b021',align:'mc',size:120,r2:.75,lh:1.3,pad:80,bold:true,wrap:true,imgTop:false};
+const FULL=[0,0,1,1];
+const TPL={
+  free:{n:'自由排版',d:{...BASE,color:'#111314',align:'ml',size:64,lh:1.5,pad:100,bold:false},r:FULL},
+  bi:{n:'雙語題目',two:1,no:1,d:{bgcolor:'#fbf7ee'},r:FULL},
+  card:{n:'圓角卡片',two:1,no:1,panel:1,d:{bg:'transparent',panelc:'#fbf7ee'},r:FULL,deco(c,W,H,u,s){c.fillStyle=s.panelc;rr(c,0,0,W,H,60*u);c.fill()}},
+  frame:{n:'雙線框',two:1,ac:1,d:{accent:'#46178f',color2:'#46178f',pad:110},r:FULL,deco(c,W,H,u,s){c.strokeStyle=s.accent;c.lineWidth=14*u;rr(c,34*u,34*u,W-68*u,H-68*u,36*u);c.stroke();c.lineWidth=4*u;rr(c,58*u,58*u,W-116*u,H-116*u,20*u);c.stroke()}},
+  bubble:{n:'對話框',panel:1,d:{bgcolor:'#46178f',panelc:'#ffffff',color2:'#46178f',pad:60},r:[.05,.07,.9,.72],deco(c,W,H,u,s){const [x,y,w,h]=[.05*W,.07*H,.9*W,.72*H];c.fillStyle=s.panelc;rr(c,x,y,w,h,70*u);c.fill();c.beginPath();c.moveTo(x+w*.16,y+h-2);c.lineTo(x+w*.13,y+h+130*u);c.lineTo(x+w*.3,y+h-2);c.fill()}},
+  tech:{n:'科技框',two:1,panel:1,ac:1,d:{bg:'transparent',panelc:'#0c2b1a',accent:'#4dff88',color:'#ffffff',color2:'#c9ffd9',align:'ml',size:110,r2:.9,bold:false,pad:130},r:FULL,deco(c,W,H,u,s){
+    const m=26*u,k=90*u,P=()=>{c.beginPath();[[m+k,m],[W-m-k,m],[W-m,m+k],[W-m,H-m-k],[W-m-k,H-m],[m+k,H-m],[m,H-m-k],[m,m+k]].forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath()};
+    c.save();P();c.fillStyle=s.panelc;c.fill();c.clip();const g=c.createRadialGradient(W/2,H/2,0,W/2,H/2,W*.55);g.addColorStop(0,'rgba(255,255,255,.14)');g.addColorStop(1,'rgba(0,0,0,.28)');c.fillStyle=g;c.fillRect(0,0,W,H);
+    c.strokeStyle=c.fillStyle=s.accent;c.globalAlpha=.4;c.lineWidth=3*u;
+    for(const [sx,sy]of[[1,1],[-1,1],[1,-1],[-1,-1]]){c.save();c.translate(sx>0?0:W,sy>0?0:H);c.scale(sx,sy);for(let i=0;i<3;i++){const y=(62+i*20)*u,x=(330+i*110)*u;c.beginPath();c.moveTo((130-i*22)*u,y+i*10*u);c.lineTo(x,y+i*10*u);c.lineTo(x+26*u,y-14*u+i*10*u);c.stroke();c.beginPath();c.arc(x+31*u,y-19*u+i*10*u,6*u,0,7);c.stroke()}c.restore()}
+    c.restore();c.save();c.strokeStyle=s.accent;c.shadowColor=s.accent;c.shadowBlur=30*u;c.lineWidth=9*u;P();c.stroke();c.shadowBlur=0;c.lineWidth=20*u;for(const y of[m,H-m]){c.beginPath();c.moveTo(W*.36,y);c.lineTo(W*.64,y);c.stroke()}c.restore()}},
+  board:{n:'黑板',two:1,panel:1,ac:1,acL:'木框',d:{panelc:'#24513f',bgcolor:'#24513f',accent:'#a8713f',color:'#ffffff',color2:'#ffe08a',pad:110},r:[0,0,1,.95],deco(c,W,H,u,s){c.fillStyle=s.accent;c.fillRect(0,0,W,H);c.fillStyle='rgba(0,0,0,.25)';c.fillRect(34*u,34*u,W-68*u,H-104*u);c.fillStyle=s.panelc;c.fillRect(44*u,44*u,W-88*u,H-124*u);c.fillStyle='rgba(255,255,255,.18)';c.fillRect(0,H-70*u,W,8*u);
+    [['#ffffff',.72,90],['#ffd9e0',.79,60],['#ffe9a8',.84,75]].forEach(([k,x,w])=>{c.fillStyle=k;rr(c,W*x,H-90*u,w*u,20*u,6*u);c.fill()})}},
+  dark:{n:'深色舞台',ac:1,no:1,d:{bgcolor:'#1d1533',accent:'#ffd166',color:'#ffffff',color2:'#c9b3ff'},r:FULL,deco(c,W,H,u,s){c.save();c.fillStyle='#ffffff';for(const [a,b,t]of[[.12,.3,.05],[.42,.58,.07],[.7,.88,.05]]){c.globalAlpha=t;c.beginPath();c.moveTo(W*.5+(a-.5)*W*.25,0);c.lineTo(W*.5+(b-.5)*W*.25,0);c.lineTo(W*b+(b-.5)*W*.5,H);c.lineTo(W*a+(a-.5)*W*.5,H);c.fill()}c.globalAlpha=1;c.fillStyle=s.accent;c.fillRect(0,0,W,16*u);c.fillRect(0,H-16*u,W,16*u);c.restore()}},
+  gold:{n:'喜慶紅金',ac:1,no:1,d:{bgcolor:'#a8131f',accent:'#f3c65b',color:'#fff6e0',color2:'#ffd978',pad:130},r:FULL,deco(c,W,H,u,s){c.save();c.strokeStyle=s.accent;c.globalAlpha=.13;c.lineWidth=4*u;for(let j=0;j*70*u<H+140*u;j++)for(let i=0;i*140*u<W+140*u;i++)for(const r of[66,44,22]){c.beginPath();c.arc((i*140+(j%2)*70)*u,j*70*u,r*u,Math.PI,0);c.stroke()}
+    c.globalAlpha=1;c.lineWidth=8*u;const m=40*u,k=70*u;c.beginPath();c.moveTo(m+k,m);c.lineTo(W-m-k,m);c.arc(W-m,m,k,Math.PI,Math.PI/2,true);c.lineTo(W-m,H-m-k);c.arc(W-m,H-m,k,-Math.PI/2,Math.PI,true);c.lineTo(m+k,H-m);c.arc(m,H-m,k,0,-Math.PI/2,true);c.lineTo(m,m+k);c.arc(m,m,k,Math.PI/2,0,true);c.closePath();c.stroke();c.fillStyle=s.accent;for(const [x,y]of[[m,m],[W-m,m],[m,H-m],[W-m,H-m]]){c.beginPath();c.arc(x,y,20*u,0,7);c.fill()}c.restore()}},
+  wed:{n:'粉色婚禮',ac:1,acL:'花朵',d:{bgcolor:'#fdf3f1',accent:'#e8a3a8',color:'#5a3838',color2:'#b4636e',pad:150},r:FULL,deco(c,W,H,u,s){
+    const leaf=(x,y,a,l)=>{c.save();c.translate(x*u,y*u);c.rotate(a);c.fillStyle='#a9bfa0';c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(l*.5*u,-l*.32*u,l*u,0);c.quadraticCurveTo(l*.5*u,l*.32*u,0,0);c.fill();c.restore()};
+    const flower=(x,y,r)=>{for(let i=0;i<5;i++){const a=i*1.2566-.6;c.fillStyle=s.accent;c.beginPath();c.arc((x+Math.cos(a)*r*.62)*u,(y+Math.sin(a)*r*.62)*u,r*.52*u,0,7);c.fill()}c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.arc(x*u,y*u,r*.55*u,0,7);c.fill();c.fillStyle='#f6d58a';c.beginPath();c.arc(x*u,y*u,r*.24*u,0,7);c.fill()};
+    for(const f of[0,1]){c.save();if(f){c.translate(W,H);c.rotate(Math.PI)}leaf(150,60,.15,170);leaf(60,150,1.4,170);leaf(120,110,.8,130);leaf(230,40,-.1,150);leaf(40,240,1.7,140);flower(80,80,80);flower(205,62,48);flower(62,205,48);c.restore()}}},
+  top:{n:'上圖下文',d:{pad:40},slots:[[.06,.05,.88,.53]],r:[0,.59,1,.41]},
+  band:{n:'標題色帶',panel:1,no:1,d:{panelc:'#46178f',color:'#ffffff',color2:'#e0ccff',pad:36},slots:[[.06,.41,.88,.54]],r:[0,0,1,.36],deco(c,W,H,u,s){c.fillStyle=s.panelc;c.fillRect(0,0,W,H*.36)}},
+  left:{n:'左圖右文',panel:1,d:{panelc:'#46178f',color:'#ffffff',color2:'#e0ccff',pad:60},slots:[[.03,.05,.46,.9]],r:[.52,0,.48,1],deco(c,W,H,u,s){c.fillStyle=s.panelc;c.fillRect(W*.52,0,W*.48,H)}},
+  right:{n:'左文右圖',ac:1,d:{align:'ml',accent:'#f5b021',pad:70},slots:[[.52,.05,.45,.9]],r:[.01,0,.5,1],deco(c,W,H,u,s){c.fillStyle=s.accent;c.fillRect(0,0,24*u,H)}},
+  two:{n:'雙圖比較',d:{pad:36,bgcolor:'#fbf7ee'},slots:[[.04,.4,.44,.55],[.52,.4,.44,.55]],r:[0,0,1,.38]},
+  full:{n:'滿版圖片',d:{bgcolor:'#2b2540',color:'#ffffff',color2:'#ffe08a',pad:36},cover:1,slots:[[0,0,1,1]],r:[0,.62,1,.38],over(c,W,H){const g=c.createLinearGradient(0,H*.5,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.35,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,.82)');c.fillStyle=g;c.fillRect(0,H*.5,W,H*.5)}}
+};
 /* everything the picture depends on lives here, so undo is a copy of it */
-let S={text:'',align:'ml',ratio:'3:2',bg:'color',bgcolor:'#ffffff',bgim:null,bgname:'',font:0,size:64,lh:1.5,pad:100,color:'#111314',bold:false,wrap:true,imgTop:false,imgs:[]};
+let S={...TPL.free.d,tpl:'free',no:'',text:'',text2:'',ratio:'3:2',bgim:null,bgname:'',font:0,imgs:[]};
 let sel=-1,fmt='png',drag=null,tab='text';
 const dims=()=>RAT[S.ratio];
-const fontStr=()=>`${S.bold?700:400} ${S.size}px "${FONTS[S.font][0]}",${FB}`;
+const fontOf=(s,sz,main)=>`${s.bold?(main&&s.tpl!=='free'?900:700):400} ${sz}px "${FONTS[s.font][0]}",${FB}`;
 
-const NO_START='，。、？！：；）」』》〉】,.?!:;)%';
-function wrapLines(para,maxW){
-  if(!S.wrap)return[para];
-  const toks=para.match(/[A-Za-z0-9\u00C0-\u024F'’\-]+|\s+|[\s\S]/gu)||[''],out=[];let line='';
-  for(const t of toks){
-    if(ctx.measureText(line+t).width<=maxW||!line.trim()){
-      if(!line.trim()&&ctx.measureText(t).width>maxW&&t.length>1){for(const c of Array.from(t)){if(ctx.measureText(line+c).width>maxW&&line){out.push(line);line=c}else line+=c}}
-      else line+=t}
-    else if(NO_START.includes(t))line+=t;
-    else{out.push(line.trimEnd());line=/^\s+$/.test(t)?'':t}
+/* line breaking: Latin (Vietnamese too), Korean and numbers break at spaces, Chinese and Japanese anywhere, no line starts with ，。 or ends with 「（ */
+const TK=/[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}\p{Script=Hangul}\p{N}!-~\u0300-\u036f’]+|[\p{Script=Thai}]+|\s+|[\s\S]/gu;
+const NS='，。、？！：；）」』》〉】〕…ー々・,.?!:;)%]',NE='「『（《〈【〔([';
+const thai=typeof Intl!=='undefined'&&Intl.Segmenter?new Intl.Segmenter('th',{granularity:'word'}):null;
+const toks=p=>(p.match(TK)||[]).flatMap(t=>thai&&/\p{Script=Thai}/u.test(t)?Array.from(thai.segment(t),x=>x.segment):[t]);
+function wrapTo(c,tk,maxW){
+  const out=[],wd=a=>c.measureText(a.join('')).width;let cur=[];
+  for(const t of tk){
+    const sp=/^\s+$/.test(t);if(sp&&!cur.length&&out.length)continue;
+    if(wd([...cur,t])<=maxW){cur.push(t);continue}
+    if(sp){out.push(cur);cur=[];continue}
+    if(cur.length){const carry=[];let n=0;while(cur.length>1&&n++<3&&(NS.includes((carry[0]||t)[0])||NE.includes(cur[cur.length-1].slice(-1))))carry.unshift(cur.pop());out.push(cur);cur=carry}
+    if(wd([...cur,t])<=maxW)cur.push(t);
+    else for(const ch of Array.from(t)){if(cur.length&&wd([...cur,ch])>maxW){out.push(cur);cur=[]}cur.push(ch)}
   }
-  out.push(line.trimEnd());return out;
+  out.push(cur);return out.map(a=>a.join('').trimEnd());
 }
+/* even out line lengths without adding lines */
+function lines(c,txt,maxW,wrap,even){return txt.trim().split(/\r\n|\r|\n/).flatMap(p=>{
+  if(!wrap)return[p];const tk=toks(p),L=wrapTo(c,tk,maxW);if(!even||L.length<2)return L;
+  let lo=Math.max(...tk.map(t=>c.measureText(t).width)),hi=maxW,best=L;if(lo>=hi)return L;
+  for(let i=0;i<7;i++){const m=(lo+hi)/2,t=wrapTo(c,tk,m);if(t.length<=L.length){best=t;hi=m}else lo=m}return best})}
+const lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
+
+/* badge, question and translation stacked in one area; layouts shrink the text until it fits */
+function drawText(c,W,H,s,R,ghost){
+  const fit=s.tpl!=='free',[x,y,w,h]=[R[0]+s.pad,R[1]+s.pad,Math.max(10,R[2]-2*s.pad),Math.max(10,R[3]-2*s.pad)],no=s.no.trim();
+  const T1=s.text.trim()?s.text:'',T2=s.text2.trim()?s.text2:'',wide=t=>Math.max(...toks(t).map(k=>c.measureText(k).width),0);
+  let k=1,m,m2,L1,L2,hh,bd,gp;
+  const lay=even=>{m=s.size*k;m2=m*s.r2;bd=no?m*1.35:0;gp=m*.35;let ok=true;
+    c.font=fontOf(s,m,1);L1=T1?lines(c,T1,w,s.wrap,even):[];if(T1&&(s.wrap?wide(T1):Math.max(...L1.map(l=>c.measureText(l).width)))>w)ok=false;
+    c.font=fontOf(s,m2);L2=T2?lines(c,T2,w,s.wrap,even):[];if(T2&&(s.wrap?wide(T2):Math.max(...L2.map(l=>c.measureText(l).width)))>w)ok=false;
+    hh=bd+L1.length*m*s.lh+L2.length*m2*s.lh+gp*([bd,L1.length,L2.length].filter(Boolean).length-1);return ok&&hh<=h};
+  while(!lay(false)&&fit&&k>.15)k*=.95;
+  if(fit)lay(true);
+  if(!bd&&!L1.length&&!L2.length)return{box:null,over:false,shrunk:false};
+  const v=s.align[0],a=s.align[1],X=a==='l'?x:a==='r'?x+w:x+w/2;let Y=v==='t'?y:v==='b'?y+h-hh:y+(h-hh)/2;const y0=Y;let x0=W,x1=0,over=false;
+  c.textBaseline='middle';if(ghost)c.globalAlpha=.45;
+  if(bd){c.font=`900 ${m*.72}px "Noto Sans TC",${FB}`;const bw=Math.max(bd,c.measureText(no).width+m*.7),bx=a==='l'?x:a==='r'?x+w-bw:x+(w-bw)/2;c.fillStyle=s.accent;rr(c,bx,Y,bw,bd,bd/2);c.fill();c.fillStyle=lum(s.accent)>.55?'#1f1f1f':'#ffffff';c.textAlign='center';c.fillText(no,bx+bw/2,Y+bd*.53);x0=bx;x1=bx+bw;Y+=bd+gp;if(y0<-.5||Y-gp>H+.5)over=true}
+  c.textAlign=a==='l'?'left':a==='r'?'right':'center';
+  const put=(L,sz,main,col)=>{c.font=fontOf(s,sz,main);c.fillStyle=col;for(const l of L){const cy=Y+sz*s.lh/2;c.fillText(l,X,cy);
+    if(l.trim()){const q=c.measureText(l),p0=X-q.actualBoundingBoxLeft,p1=X+q.actualBoundingBoxRight;x0=Math.min(x0,p0);x1=Math.max(x1,p1);if(p0<-.5||p1>W+.5||cy-q.actualBoundingBoxAscent<-.5||cy+q.actualBoundingBoxDescent>H+.5)over=true}Y+=sz*s.lh}};
+  if(L1.length){put(L1,m,1,s.color);Y+=gp}if(L2.length)put(L2,m2,0,s.color2);
+  c.globalAlpha=1;return{box:[x0,y0,x1-x0,hh],over,shrunk:k<.99};
+}
+/* mode: 'out' = file, 'ui' = preview with hints, 'th' = layout thumbnail */
+function paint(c,W,H,s,mode){
+  const T=TPL[s.tpl],u=Math.min(W,H)/1200;
+  c.clearRect(0,0,W,H);c.imageSmoothingQuality='high';
+  if(s.bg==='color'){c.fillStyle=s.bgcolor;c.fillRect(0,0,W,H)}
+  if(s.bg==='image'){if(s.bgim){const im=s.bgim,k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;c.drawImage(im,(W-w)/2,(H-h)/2,w,h)}else if(mode==='out'&&fmt==='jpg'){c.fillStyle='#ffffff';c.fillRect(0,0,W,H)}}
+  if(T.deco)T.deco(c,W,H,u,s);
+  if(mode!=='out')(T.slots||[]).forEach((r,i)=>{if(s.imgs.some(o=>o.slot===i))return;const [x,y,w,h]=box(c,W,H,r);c.save();c.fillStyle='rgba(130,120,150,.2)';c.fillRect(x,y,w,h);
+    if(mode==='th'){const cx=x+w/2,cy=T.cover?H*.32:y+h/2,k=Math.min(w,h)*.22;c.fillStyle='rgba(130,120,150,.75)';c.beginPath();c.moveTo(cx-k*1.5,cy+k);c.lineTo(cx-k*.4,cy-k*.7);c.lineTo(cx+k*.3,cy+k*.3);c.lineTo(cx+k*.7,cy-k*.2);c.lineTo(cx+k*1.5,cy+k);c.fill();c.beginPath();c.arc(cx+k*.8,cy-k*.9,k*.32,0,7);c.fill()}
+    else{const q=px();c.setLineDash([9*q,6*q]);c.lineWidth=2*q;c.strokeStyle='#8a7fa3';c.strokeRect(x+q,y+q,w-2*q,h-2*q);pill(c,'＋ 點這裡放圖片',x+w/2,T.cover?H*.32:y+h/2)}c.restore()});
+  const pics=()=>{for(const o of s.imgs)c.drawImage(o.im,o.x,o.y,o.w,o.h)};
+  if(!s.imgTop)pics();if(T.over)T.over(c,W,H);
+  const empty=mode==='ui'&&!s.text.trim()&&!s.text2.trim()&&s.tpl!=='free';
+  const r=drawText(c,W,H,empty?{...s,text:'輸入題目',text2:T.two?'翻譯或補充（可不填）':''}:s,box(c,W,H,T.r),empty);
+  if(s.imgTop)pics();return r;
+}
+const pill=(c,t,x,y)=>{const q=px();c.save();c.setLineDash([]);c.font=`700 ${15*q}px ${FB}`;c.textAlign='center';c.textBaseline='middle';const w=c.measureText(t).width+28*q,h=36*q;c.fillStyle='rgba(31,22,48,.82)';rr(c,x-w/2,y-h/2,w,h,h/2);c.fill();c.fillStyle='#fff';c.fillText(t,x,y);c.restore()};
 const px=()=>cv.width/Math.max(1,cv.getBoundingClientRect().width); /* canvas px per screen px */
 let tbox=null;
 function render(ui){
   const [W,H]=dims();if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
-  ctx.clearRect(0,0,W,H);ctx.imageSmoothingQuality='high';
-  if(S.bg==='color'||(!ui&&fmt==='jpg'&&!S.bgim&&S.bg==='image')){ctx.fillStyle=S.bg==='color'?S.bgcolor:'#ffffff';ctx.fillRect(0,0,W,H)}
-  if(S.bg==='image'&&S.bgim){const im=S.bgim,k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;ctx.drawImage(im,(W-w)/2,(H-h)/2,w,h)}
-  const pics=()=>{for(const o of S.imgs)ctx.drawImage(o.im,o.x,o.y,o.w,o.h)};
-  if(!S.imgTop)pics();
-  let over=false;tbox=null;
-  if(S.text.trim()){
-    const lh=S.size*S.lh,pad=S.pad,v=S.align[0],h=S.align[1];
-    ctx.font=fontStr();ctx.fillStyle=S.color;ctx.textBaseline='middle';ctx.textAlign=h==='l'?'left':h==='r'?'right':'center';
-    const lines=S.text.split(/\r\n|\r|\n/).flatMap(p=>wrapLines(p,Math.max(10,W-pad*2))),bh=lines.length*lh;
-    let y=v==='t'?pad:v==='b'?H-pad-bh:(H-bh)/2;const x=h==='l'?pad:h==='r'?W-pad:W/2;
-    let x0=W,x1=0;const y0=y;
-    for(const l of lines){const cy=y+lh/2;ctx.fillText(l,x,cy);
-      if(l.trim()){const m=ctx.measureText(l),a=x-m.actualBoundingBoxLeft,b=x+m.actualBoundingBoxRight;x0=Math.min(x0,a);x1=Math.max(x1,b);
-        if(a<-.5||b>W+.5||cy-m.actualBoundingBoxAscent<-.5||cy+m.actualBoundingBoxDescent>H+.5)over=true}
-      y+=lh}
-    tbox=[x0,y0,x1-x0,bh];
-  }
-  if(S.imgTop)pics();
-  if(!ui)return;
+  const r=paint(ctx,W,H,S,ui?'ui':'out');if(!ui)return;tbox=r.box;
   const q=px();
-  if(!S.text.trim()&&!S.imgs.length){const t='＋ 點這裡輸入題目';ctx.font=`700 ${16*q}px ${FB}`;ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(t).width+32*q,h=40*q;ctx.fillStyle='rgba(31,22,48,.82)';ctx.beginPath();ctx.roundRect((W-w)/2,(H-h)/2,w,h,h/2);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(t,W/2,H/2)}
+  if(S.tpl==='free'&&!hasText()&&!S.imgs.length)pill(ctx,'＋ 點這裡輸入題目',W/2,H/2);
   const o=S.imgs[sel];
   if(o){ctx.save();ctx.lineWidth=2.5*q;ctx.strokeStyle='#46178f';ctx.setLineDash([8*q,5*q]);ctx.strokeRect(o.x,o.y,o.w,o.h);ctx.setLineDash([]);
     const [hx,hy]=hpos(o);ctx.fillStyle='#fff';ctx.lineWidth=4*q;ctx.beginPath();ctx.arc(hx,hy,10*q,0,7);ctx.fill();ctx.stroke();ctx.restore()}
-  cv.classList.toggle('over',over);$('warn').hidden=!over;
+  cv.classList.toggle('over',r.over);$('warn').hidden=!r.over;$('shr').hidden=!r.shrunk;
 }
+const hasText=()=>!!(S.text.trim()||S.text2.trim()||S.no.trim());
+/* layout thumbnails: drawn at full size settings, scaled down */
+let thKey='';
+function thumbs(){if(tab!=='tpl')return;const [W,H]=dims(),key=S.ratio+S.font;if(key===thKey)return;thKey=key;
+  for(const b of $('tpl').children){const c=b.firstChild,T=TPL[b.dataset.k],k=240/W;c.width=240;c.height=Math.round(H*k);const x=c.getContext('2d');x.setTransform(k,0,0,k,0,0);
+    const d={...BASE,...T.d};paint(x,W,H,{...d,tpl:b.dataset.k,size:Math.max(150,d.size*1.4),font:S.font,no:T.no?'1':'',text:'題目文字',text2:T.two?'Question':'',imgs:[]},'th')}}
 /* the corner handle stays reachable when the picture runs past the canvas */
 const hpos=o=>{const m=13*px();return[Math.max(m,Math.min(cv.width-m,o.x+o.w)),Math.max(m,Math.min(cv.height-m,o.y+o.h))]};
 let raf=0;
-function draw(save=true){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render(true)});if(save)schedCk()}
-function fontLoad(){if(document.fonts&&document.fonts.load)document.fonts.load(fontStr(),S.text||'文字').then(()=>draw(false),()=>{})}
+function draw(save=true){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render(true);thumbs()});if(save)schedCk()}
+function fontLoad(){if(document.fonts&&document.fonts.load)Promise.all([[1,S.text+S.no],[0,S.text2]].map(([m,t])=>document.fonts.load(fontOf(S,64,m),t||'題目文字'))).then(()=>draw(false),()=>{})}
 
 /* undo */
 const snap=()=>({...S,imgs:S.imgs.map(o=>({...o}))});
-const keyOf=s=>JSON.stringify({...s,bgim:s.bgim?s.bgim.src:0,imgs:s.imgs.map(o=>[o.id,o.x,o.y,o.w,o.h])});
+const keyOf=s=>JSON.stringify({...s,bgim:s.bgim?s.bgim.src:0,imgs:s.imgs.map(o=>[o.id,o.slot,o.x,o.y,o.w,o.h])});
 const HIST=[];let last=snap(),lastK=keyOf(last),ckT=0;
 function schedCk(){clearTimeout(ckT);ckT=setTimeout(checkpoint,350)}
 function checkpoint(){if(drag)return schedCk();clearTimeout(ckT);const s=snap(),k=keyOf(s);if(k!==lastK){HIST.push(last);if(HIST.length>60)HIST.shift();last=s;lastK=k}$('bUndo').disabled=!HIST.length}
-function undo(){checkpoint();const s=HIST.pop();if(!s)return;S={...s,imgs:s.imgs.map(o=>({...o}))};last=snap();lastK=keyOf(last);if(sel>=S.imgs.length)sel=-1;txt.value=S.text;sync();draw(false);$('bUndo').disabled=!HIST.length}
+function undo(){checkpoint();const s=HIST.pop();if(!s)return;S={...s,imgs:s.imgs.map(o=>({...o}))};last=snap();lastK=keyOf(last);if(sel>=S.imgs.length)sel=-1;fill();sync();draw(false);$('bUndo').disabled=!HIST.length}
 $('bUndo').onclick=undo;
 
 /* tabs: phones fold the sheet away when the active tab is tapped again */
@@ -314,7 +402,7 @@ mq.addEventListener('change',()=>{if(!tab)setTab('text')});
 const goSub=v=>{for(const b of $('sub').children)b.classList.toggle('on',b.dataset.s===v);document.querySelectorAll('[data-p]').forEach(p=>p.classList.toggle('off',p.dataset.p!==v));$('panel').scrollTop=0};
 $('sub').onclick=e=>{const b=e.target.closest('button');if(b)goSub(b.dataset.s)};goSub('font');
 const cvRO=new ResizeObserver(()=>draw(false));cvRO.observe($('cvWrap'));
-if(window.visualViewport){const vv=visualViewport,f=()=>{const kb=mq.matches&&document.activeElement===txt&&vv.scale<1.05&&innerHeight-vv.height>120;document.body.classList.toggle('kb',kb);if(kb){document.body.style.setProperty('--vh',vv.height+'px');scrollTo(0,0)}else document.body.style.removeProperty('--vh')};vv.addEventListener('resize',f);txt.addEventListener('blur',()=>setTimeout(f,50))}
+if(window.visualViewport){const vv=visualViewport,f=()=>{const kb=mq.matches&&['txt','txt2','no'].includes((document.activeElement||{}).id)&&vv.scale<1.05&&innerHeight-vv.height>120;document.body.classList.toggle('kb',kb);if(kb){document.body.style.setProperty('--vh',vv.height+'px');scrollTo(0,0)}else document.body.style.removeProperty('--vh')};vv.addEventListener('resize',f);for(const id of['txt','txt2','no'])$(id).addEventListener('blur',()=>setTimeout(f,50))}
 
 /* save menu */
 const menu=o=>{$('menu').hidden=!o;$('bMenu').setAttribute('aria-expanded',o)};
@@ -325,16 +413,25 @@ document.addEventListener('pointerdown',e=>{if(!$('menu').hidden&&!e.target.clos
 $('ratio').innerHTML=Object.entries(RAT).map(([r,[w,h]])=>{const k=Math.min(30/w,22/h);return`<button data-v="${r}"><span class="ri"><i style="width:${Math.round(w*k)}px;height:${Math.round(h*k)}px"></i></span>${r}</button>`}).join('');
 $('align').innerHTML=['t','m','b'].flatMap(v=>['l','c','r'].map(h=>`<button data-v="${v}${h}" aria-label="${{t:'上',m:'中',b:'下'}[v]}${{l:'左',c:'中',r:'右'}[h]}"></button>`)).join('');
 const seg=(id,set)=>{$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);sync();draw()}};
-seg('ratio',v=>{const [a,b]=dims();S.ratio=v;const [W,H]=dims();for(const o of S.imgs){o.x=(o.x+o.w/2)*W/a-o.w/2;o.y=(o.y+o.h/2)*H/b-o.h/2}});
+seg('ratio',v=>{const [a,b]=dims();S.ratio=v;const [W,H]=dims();for(const o of S.imgs){o.x=(o.x+o.w/2)*W/a-o.w/2;o.y=(o.y+o.h/2)*H/b-o.h/2}place()});
+/* layouts */
+$('tpl').innerHTML=Object.entries(TPL).map(([k,t])=>`<button data-k="${k}"><canvas width="240" height="160"></canvas>${t.n}</button>`).join('');
+$('tpl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,T=TPL[k],keep=T.panel&&S.bg==='image'&&S.bgim;checkpoint();Object.assign(S,BASE,T.d,{tpl:k});if(keep)S.bg='image';place();sel=-1;sync();fontLoad();draw()};
+/* pictures sit in the layout's picture areas, whole and centred (filled when the layout is a full-bleed photo) */
+function toSlot(o){const T=TPL[S.tpl],r=(T.slots||[])[o.slot];if(!r)return;const [W,H]=dims(),[x,y,w,h]=box(0,W,H,r),k=Math[T.cover?'max':'min'](w/o.im.naturalWidth,h/o.im.naturalHeight);o.w=o.im.naturalWidth*k;o.h=o.im.naturalHeight*k;o.x=x+(w-o.w)/2;o.y=y+(h-o.h)/2}
+const freeSlot=()=>(TPL[S.tpl].slots||[]).findIndex((_,i)=>!S.imgs.some(o=>o.slot===i));
+function place(){const n=(TPL[S.tpl].slots||[]).length;for(const o of S.imgs)if(o.slot>=n)o.slot=-1;for(const o of S.imgs){if(o.slot<0)o.slot=freeSlot();toSlot(o)}}
 seg('bg',v=>{S.bg=v});seg('align',v=>{S.align=v});seg('imgTop',v=>{S.imgTop=v==='1'});seg('fmt',v=>{fmt=v});
 $('bold').onclick=()=>{S.bold=!S.bold;sync();fontLoad();draw()};
 $('wrap').onclick=()=>{S.wrap=!S.wrap;sync();draw()};
-const FM={size:v=>v,lh:v=>v.toFixed(2),pad:v=>v};
-for(const k of['size','lh','pad'])$(k).oninput=e=>{S[k]=+e.target.value;$('o_'+k).textContent=FM[k](S[k]);draw()};
+const FM={size:v=>v,r2:v=>Math.round(v*100)+'%',lh:v=>v.toFixed(2),pad:v=>v};
+for(const k of['size','lh','pad','r2'])$(k).oninput=e=>{S[k]=+e.target.value;$('o_'+k).textContent=FM[k](S[k]);draw()};
 const QC=[['#111314','黑'],['#ffffff','白'],['#e21b3c','紅'],['#1368ce','藍'],['#d89e00','黃'],['#26890c','綠'],['#46178f','紫']];
 document.querySelectorAll('.quick').forEach(q=>{const k=q.dataset.for;q.innerHTML=QC.map(([c,n])=>`<button style="--q:${c}" data-c="${c}" aria-label="${n}色" title="${n}"></button>`).join('');
   q.onclick=e=>{const b=e.target.closest('button');if(b){S[k]=b.dataset.c;sync();draw()}};$(k).oninput=e=>{S[k]=e.target.value;sync();draw()}});
-txt.oninput=()=>{S.text=txt.value;draw();fontLoad()};
+for(const [id,k]of[['txt','text'],['txt2','text2'],['no','no']])$(id).oninput=e=>{S[k]=e.target.value;colorRows();draw();fontLoad()};
+const fill=()=>{txt.value=S.text;$('txt2').value=S.text2;$('no').value=S.no};
+function colorRows(){const T=TPL[S.tpl];$('rC2').hidden=!S.text2.trim();$('rAc').hidden=!(S.no.trim()||T.ac);$('acL').textContent=T.acL||(T.ac&&!S.no.trim()?'裝飾':'題號');$('rPn').hidden=!T.panel}
 
 function fontOpts(){const el=$('font');el.textContent='';FONTS.forEach((f,i)=>{const b=document.createElement('button'),t=document.createElement('b'),n=document.createElement('span');b.dataset.i=i;t.textContent='文字';t.style.fontFamily=`"${f[0]}",${FB}`;n.textContent=f[1];b.title=f[1].endsWith('*')?f[1].slice(0,-1)+'（電腦有安裝才會顯示）':f[1];b.append(t,n);el.append(b)});
   const u=document.createElement('button');u.className='up';u.id='bFont';u.innerHTML='<b>＋</b><span>上傳字體</span>';el.append(u)}
@@ -348,8 +445,9 @@ function sync(){
   for(const [id,v]of[['ratio',S.ratio],['bg',S.bg],['align',S.align],['imgTop',S.imgTop?'1':'0'],['fmt',fmt]])for(const b of $(id).children){const on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
   for(const b of $('font').children)b.classList.toggle('on',b.dataset.i===String(S.font));
   for(const k of['bold','wrap']){$(k).classList.toggle('on',S[k]);$(k).setAttribute('aria-pressed',S[k])}
-  for(const k of['size','lh','pad']){$(k).value=S[k];$('o_'+k).textContent=FM[k](S[k])}
+  for(const k of['size','lh','pad','r2']){$(k).value=S[k];$('o_'+k).textContent=FM[k](S[k])}
   document.querySelectorAll('.quick').forEach(q=>{const v=S[q.dataset.for];$(q.dataset.for).value=v;for(const b of q.children)b.classList.toggle('on',b.dataset.c===v)});
+  for(const b of $('tpl').children)b.classList.toggle('on',b.dataset.k===S.tpl);colorRows();
   $('bgColorRow').hidden=S.bg!=='color';$('bgImgRow').hidden=S.bg!=='image';$('bgName').textContent=S.bgname||'尚未選擇';
   const [W,H]=dims();$('note').textContent=`輸出尺寸 ${W}×${H} px`+(S.bg==='transparent'?'。透明背景一律存成 PNG。':'');
   const el=$('thumbs');el.textContent='';
@@ -365,7 +463,7 @@ let iid=0;
 async function addImgs(list){
   const fs=[...list].filter(f=>/^image\//.test(f.type));if(!fs.length){toast('請選擇圖片檔');return}let bad=0;
   for(const f of fs){try{const im=await loadImg(f),[W,H]=dims(),k=Math.min(W*.4/im.naturalWidth,H*.4/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k,n=S.imgs.length%6;
-    S.imgs.push({id:++iid,im,name:f.name,x:(W-w)/2+n*W*.03,y:(H-h)/2+n*H*.03,w,h});sel=S.imgs.length-1}catch(e){bad++}}
+    const slot=freeSlot(),o={slot,id:++iid,im,name:f.name,x:(W-w)/2+n*W*.03,y:(H-h)/2+n*H*.03,w,h};S.imgs.push(o);if(slot>=0)toSlot(o);sel=S.imgs.length-1}catch(e){bad++}}
   if(bad)toast(`有 ${bad} 個檔案讀不出來，請換一張圖片`);
   if(bad<fs.length)setTab('img');sync();draw();
 }
@@ -377,7 +475,7 @@ $('iw').oninput=e=>{const o=S.imgs[sel];if(!o)return;scaleTo(o,cv.width*e.target
 $('iMid').onclick=()=>{const o=S.imgs[sel];o.x=(cv.width-o.w)/2;o.y=(cv.height-o.h)/2;draw()};
 $('iTop').onclick=()=>{S.imgs.push(...S.imgs.splice(sel,1));sel=S.imgs.length-1;sync();draw()};
 const del=()=>{if(!S.imgs[sel])return;S.imgs.splice(sel,1);sel=-1;sync();draw()};$('iDel').onclick=del;
-$('bClear').onclick=()=>{S.text=txt.value='';S.imgs=[];sel=-1;sync();draw();toast('已清空，按復原可以救回來')};
+$('bClear').onclick=()=>{S.text=S.text2=S.no='';fill();S.imgs=[];sel=-1;sync();draw();toast('已清空，按復原可以救回來')};
 const wrapEl=$('cvWrap');
 wrapEl.addEventListener('dragover',e=>{e.preventDefault();wrapEl.classList.add('drop')});
 wrapEl.addEventListener('dragleave',()=>wrapEl.classList.remove('drop'));
@@ -398,7 +496,7 @@ cv.addEventListener('pointerdown',e=>{
   if(onH(x,y)){const o=S.imgs[sel];drag={m:'size',px:x,w:o.w,py:y,r:o.h/o.w};return}
   const i=hit(x,y),was=sel;sel=i;if(was!==i)sync();
   if(i>=0){const o=S.imgs[i];drag={m:'move',dx:x-o.x,dy:y-o.y,x,y,go:false};tap='img'}
-  else{drag=null;tap=!S.text.trim()||(tbox&&x>=tbox[0]&&x<=tbox[0]+tbox[2]&&y>=tbox[1]&&y<=tbox[1]+tbox[3])?'text':''}
+  else{drag=null;const k=(TPL[S.tpl].slots||[]).findIndex((r,j)=>{const b=box(0,cv.width,cv.height,r);return!S.imgs.some(o=>o.slot===j)&&x>=b[0]&&x<=b[0]+b[2]&&y>=b[1]&&y<=b[1]+b[3]}),onT=tbox&&x>=tbox[0]&&x<=tbox[0]+tbox[2]&&y>=tbox[1]&&y<=tbox[1]+tbox[3];tap=onT?'text':k>=0?'slot':!S.text.trim()||(tbox&&x>=tbox[0]&&x<=tbox[0]+tbox[2]&&y>=tbox[1]&&y<=tbox[1]+tbox[3])?'text':''}
   draw(false)});
 cv.addEventListener('pointermove',e=>{
   const [x,y]=pt(e);
@@ -410,10 +508,10 @@ cv.addEventListener('pointermove',e=>{
   syncW();draw(false)});
 const up=e=>{if(!P.delete(e.pointerId))return;if(e.type!=='pointerup')tap='';drag=null;draw()};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-cv.addEventListener('click',()=>{const t=tap;tap='';if(t==='img')setTab('img');else if(t==='text'){setTab('text');txt.focus()}});
+cv.addEventListener('click',()=>{const t=tap;tap='';if(t==='img')setTab('img');else if(t==='slot')$('fI').click();else if(t==='text'){setTab('text');txt.focus()}});
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape')menu(false);
-  const t=e.target,typing=t.tagName==='TEXTAREA';
+  const t=e.target,typing=t.tagName==='TEXTAREA'||t.type==='text';
   if((e.key==='Delete'||e.key==='Backspace')&&!typing&&t.tagName!=='INPUT'&&sel>=0){e.preventDefault();del()}
   if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!typing){e.preventDefault();undo()}});
 
@@ -421,17 +519,18 @@ document.addEventListener('keydown',e=>{
 const hasClaude=!!(window.claude&&typeof window.claude.use==='function');
 const dlP=hasClaude?Promise.resolve(window.claude.use('downloads')).catch(()=>null):Promise.resolve(null);
 $('bSave').onclick=async()=>{menu(false);
-  if(!S.text.trim()&&!S.imgs.length&&!(S.bg==='image'&&S.bgim)){toast('還沒有文字或圖片');return}
+  if(!hasText()&&!S.imgs.length&&!(S.bg==='image'&&S.bgim)){toast('還沒有文字或圖片');return}
   const png=fmt==='png'||S.bg==='transparent';render(false);
   const blob=await new Promise(r=>{cv.toBlob(r,png?'image/png':'image/jpeg',.92);render(true)});
   if(!blob){toast('圖片產生失敗，請再試一次');return}
-  const name='題目圖片'+(png?'.png':'.jpg'),dl=await dlP;
+  const nn=S.no.trim().replace(/[\\/:*?"<>|]/g,''),name='題目圖片'+(nn?'_'+nn:'')+(png?'.png':'.jpg'),dl=await dlP;
   if(dl){try{await dl.save({filename:name,data:blob});toast('已下載：'+name)}catch(err){toast(err&&err.code==='declined'?'已取消下載':'下載沒有成功，請在瀏覽器開啟此頁再試一次')}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 let tm=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tm);tm=setTimeout(()=>t.classList.remove('show'),2600)}
 
 /* text handed over in the link (字數計算機 → 做成圖片); stays in the browser, then leaves the address bar */
-if(location.hash.startsWith('#t=')){try{S.text=txt.value=decodeURIComponent(location.hash.slice(3))}catch(e){}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}else txt.value='';
+if(location.hash.startsWith('#t=')){try{S.text=txt.value=decodeURIComponent(location.hash.slice(3))}catch(e){}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+fill();
 fontOpts();setTab('text');sync();draw();fontLoad();
 if(document.fonts){document.fonts.ready.then(()=>draw(false));document.fonts.addEventListener('loadingdone',()=>draw(false))}
 }
