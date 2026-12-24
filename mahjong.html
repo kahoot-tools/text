@@ -21,91 +21,161 @@
 :root{color-scheme:light dark;--bg:light-dark(#f3f0f8,#14111b);--card:light-dark(#fff,#211c2b);--ink:light-dark(#1f1630,#eee9f7);--mute:light-dark(#6b6280,#a99fbd);--line:light-dark(#e3ddee,#3a3248);--pur:#46178f;--acc:light-dark(#46178f,#c4a3ff);--soft:light-dark(#efe8fb,#2d2540);--felt:#1f6b45;--wait:light-dark(#fff1cc,#4a3b14)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 .top{background:var(--pur);color:#fff;padding:10px max(2vw,14px);display:flex;gap:10px;align-items:center;flex:none}
-.top svg{width:30px;height:30px;flex:none}.top h1{margin:0;font-size:20px;line-height:1.1;font-weight:900}.top p{margin:0;opacity:.8;font-size:13px}
-.app{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:14px max(2vw,14px) 8px;width:100%;max-width:1200px;margin:0 auto}
+.top svg{width:30px;height:30px;flex:none}
+.top h1{margin:0;font-size:20px;line-height:1.1;font-weight:900}
+.top p{margin:0;opacity:.8;font-size:13px}
+.top{position:relative;z-index:10}
+.acts{margin-left:auto;display:flex;gap:8px;align-items:center;position:relative;flex:none}
+.hb{min-height:38px;border:0;border-radius:19px;display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.16);color:#fff;font-weight:700}
+.top .hb svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.300;stroke-linecap:round;stroke-linejoin:round}
+.hb.ud{width:38px;padding:0;justify-content:center}.hb.sv{background:#fff;color:#46178f;padding:0 16px 0 12px}
+.menu{position:absolute;right:0;top:calc(100% + 8px);width:232px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 36px rgba(20,5,50,.35);padding:12px;display:grid;gap:8px}
+.menu .lbl{margin:0}.menu .note{margin:0;opacity:1}
+.fr{display:flex;align-items:center;gap:8px}.fr .follow{flex:1}
+.m{display:none!important}
+.app{flex:1;min-height:0;display:grid;grid-template:"stage tabs" auto "stage sheet" minmax(0,1fr)/minmax(0,1fr) minmax(340px,420px);gap:0 14px;padding:14px max(2vw,14px);width:100%;max-width:1560px;margin:0 auto}
 .card{background:var(--card);border-radius:16px;box-shadow:0 6px 22px rgba(40,10,90,.1)}
-.col{padding:14px 16px}
-.col.mk{display:flex;flex-direction:column;padding:0}
-h2{font-size:15px;margin:0;font-weight:900}h2 small{font-weight:500;color:var(--mute);font-size:12px;margin-left:6px}
-h3{font-size:14px;margin:14px 0 6px}h3 small{font-weight:500;color:var(--mute);font-size:12px;margin-left:6px}
-button,select{font:inherit;color:inherit;min-height:40px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;white-space:nowrap}
-button:hover{border-color:var(--acc)}button:disabled{opacity:.45;cursor:not-allowed}
-:is(button,select,textarea,input,summary):focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.stage{display:flex;flex-direction:column;min-height:0;padding:12px}
+.slots{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;flex:none}
+.slot{flex:none;display:flex;align-items:center;gap:8px;min-height:50px;padding:4px 12px 4px 4px;border-radius:12px;background:var(--c);color:#fff;border:3px solid transparent;font:inherit;font-weight:700;cursor:pointer;opacity:.78}
+.slot.on{border-color:var(--ink);opacity:1;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.cv{position:relative;flex:1;min-height:200px;border-radius:12px;background:var(--soft);transition:outline .15s}
+.cv.drop{outline:3px dashed var(--acc)}
+#cv{position:absolute;inset:10px;margin:auto;max-width:calc(100% - 20px);max-height:calc(100% - 20px);width:auto;height:auto;touch-action:none;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.15);background:repeating-conic-gradient(#4a4a4a 0 25%,#5a5a5a 0 50%) 0 0/20px 20px}
+button,select{font:inherit;color:inherit;min-height:42px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .pri{background:var(--pur);border-color:var(--pur);color:#fff;font-weight:700}
-.soft{background:var(--soft);border-color:var(--acc);color:var(--acc);font-weight:700}
+output{font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right;color:var(--ink);font-size:14px}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0;flex:none}
+input[type=range]{accent-color:var(--acc);width:100%;height:26px;margin:0}
+.panel{overflow-y:auto;display:flex;flex-direction:column;min-height:0}
+.pb{padding:14px 16px;flex:1}
+.panel h2{font-size:14px;margin:14px 0 6px;display:flex;justify-content:space-between;align-items:baseline}
+.panel h2:first-child{margin-top:0}
+.panel h2 small{font-weight:400;color:var(--mute);font-size:12px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
+textarea{display:block;width:100%;font:inherit;font-size:18px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;resize:vertical}
+.follow{font-size:12px;color:var(--mute);margin:-2px 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.follow button{min-height:30px;padding:0 10px;font-size:12px}
+.csize{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:var(--mute)}.csize input{width:84px;min-height:38px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:0 8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;min-height:38px;padding:0 10px}
+.sb{padding:0 14px 14px}
+.lbl{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+.lbl select{display:block;width:100%;margin-top:4px}
+.rng{display:grid;grid-template-columns:4.2em minmax(0,1fr) 3em;align-items:center;gap:6px;font-size:13px;color:var(--mute);margin-top:4px}
+.rng output{font-size:12px;min-width:0}
+.colors{display:grid;gap:8px;margin-top:12px}
+.sw{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.sw input{width:40px;height:40px;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--card);cursor:pointer}
+.note{font-size:12px;color:var(--mute);margin:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1f1630;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;font-size:15px;max-width:90vw;z-index:20}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.site-foot{flex:none;color:var(--mute);font-size:12px;padding:0 max(2vw,14px) 10px}
+.site-foot div{max-width:1560px;margin:0 auto;border-top:1px solid var(--line);padding-top:8px;text-align:center}
+/* settings: one tab at a time. Tabs sit on top of the right block; phones move them to the bottom edge */
+.stage{grid-area:stage}.tabs{grid-area:tabs}.panel{grid-area:sheet;border-radius:0 0 16px 16px}
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);flex:none;gap:2px;background:var(--card);border-bottom:1px solid var(--line);border-radius:16px 16px 0 0;padding:8px;box-shadow:0 6px 22px rgba(40,10,90,.1);position:relative;z-index:1}
+.tabs button{border:0;background:none;min-height:54px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;line-height:1.3;color:var(--mute);border-radius:10px}
+.tabs button:hover{background:var(--soft)}
+.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.900;stroke-linecap:round;stroke-linejoin:round}
+.tabs .on{color:var(--acc);background:var(--soft);font-weight:700}
+.panel{display:none}.panel section{display:none}.panel h2{margin-top:0}
+body:not([data-tab=""]) .panel{display:flex}
+.fr{margin-bottom:8px}.follow{margin:0;line-height:1.35}.fr .apply{min-height:32px;padding:0 12px;font-size:13px;flex:none}
+.wide{width:100%;margin-top:14px}
+.panel h2.gap,[data-p]+[data-p]{margin-top:18px}.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:8px}.g4 button{padding:0 2px;font-size:13.500px}
+.rng{grid-template-columns:4.600em minmax(0,1fr) 3em;min-height:34px}.colors{margin-top:0}
+.sub{display:flex;gap:4px;align-items:center;margin-bottom:12px}.sub button{border:0;background:none;padding:0 10px;min-height:36px;color:var(--mute)}.sub button.on{color:var(--acc);font-weight:700;box-shadow:inset 0 -3px var(--acc);border-radius:0}
+.sub .act{margin-left:auto;padding:0 14px;font-size:14px}.sub .act.pri{background:var(--pur);color:#fff}.sub .act.apply{background:var(--soft);color:var(--acc);border:1px solid var(--acc)}
+.rat{flex-wrap:nowrap}.rat button{flex:1 1 0;padding:7px 2px 5px;display:grid;justify-items:center;gap:4px;font-size:13px;line-height:1.200}
+.ri{height:24px;display:grid;place-items:center}.ri i{display:block;border:2px solid currentColor;border-radius:4px;position:relative}
+.fonts b{height:38px;display:grid;place-items:center;font-size:23px;line-height:1}.fonts span{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:11.500px;color:var(--mute)}
+/* phones: one fixed screen. preview on top, one settings sheet at a time, tab bar flush at the bottom */
+@media(max-width:900px){
+  html,body{overflow:hidden;overscroll-behavior:none}
+  body{height:var(--vh,100dvh);--sheet:252px}
+  .top{padding:6px 12px;gap:8px}.top svg{width:24px;height:24px}.top h1{font-size:17px}.top>div>p:not(.note){display:none}
+  button.m{display:inline-flex!important;align-items:center;justify-content:center}p.m{display:block!important}.menu .cr{font-size:10.5px;white-space:nowrap;text-align:center;letter-spacing:-.01em}
+  .hb.m{width:36px;padding:0}.hb{min-height:36px}.acts{gap:6px}.hb.sv{padding:0 11px 0 8px;font-size:14px;gap:3px}.top .hb svg{width:17px;height:17px}
+  .site-foot,.hint,.ov{display:none!important}
+  .app{display:flex;flex-direction:column;gap:0;padding:0;min-height:0}
+  .card{border-radius:0;box-shadow:none}
+  .stage{flex:1;padding:8px 0 0}
+  .cv{border-radius:0;min-height:0}
+  .panel{height:var(--sheet);flex:none;margin:0;border-top:1px solid var(--line);background:var(--card)}
+  .panel{overscroll-behavior:contain}
+  .pb{padding:10px 12px}.pt{display:none!important}[data-p]{margin:0!important}[data-p].off{display:none}.panel h2.gap{margin-top:12px}
+  .sub{margin-bottom:8px;position:sticky;top:-10px;background:var(--card);z-index:2;margin-top:-10px;padding-top:8px}
+  .lbl select,.crow input{font-size:16px}
+  .tabs{border-radius:0;box-shadow:none;background:var(--card);border-top:1px solid var(--line);padding:3px 4px max(3px,env(safe-area-inset-bottom))}
+  .tabs button{min-height:48px;gap:1px;font-size:12px}
+  .toast{bottom:auto;top:56px;font-size:14px;width:max-content}
+  /* keyboard open: keep just the preview and the text box */
+  body.kb .tabs,body.kb .slots,body.kb .txopt{display:none!important}
+  body.kb{--sheet:auto}
+}
+@media(max-width:385px){.top{gap:6px;padding:6px 8px}.top h1{font-size:15px}.slots{gap:4px;padding:0 8px 8px}.slot{gap:4px;padding-right:2px}.slot .ph{width:24px;height:24px}.add{min-width:32px}}
+@media(max-width:900px) and (max-height:500px) and (orientation:landscape){
+  .app{display:grid;grid-template:"stage sheet" minmax(0,1fr) "tabs tabs" auto/minmax(0,1.150fr) minmax(0,1fr)}body[data-tab=""] .app{grid-template-columns:minmax(0,1fr) 0}.panel{height:auto;border-top:0;border-left:1px solid var(--line)}
+  .tabs button{min-height:38px;flex-direction:row;gap:5px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.fonts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.fonts button{min-height:0;padding:3px;border-width:2px;font-size:12px;line-height:1.3;display:grid;gap:2px;justify-items:center;overflow:hidden}
+/* ===== 麻將工具自己的部分 ===== */
+.panel section.cur{display:block}.panel h2{font-weight:900}.panel h2.gap{margin-top:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row.sp{justify-content:space-between}.row.fill>*{flex:1 1 0}
 .on{border-color:var(--acc)!important;background:var(--soft);font-weight:700}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row.sp{justify-content:space-between}
-.auto{padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
-.auto select{padding:0 8px}
-/* 手牌 */
-.hand{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:6px 4px;background:var(--felt);border-radius:12px;padding:10px;margin-top:8px;align-content:center}
+.soft{background:var(--soft);border-color:var(--acc);color:var(--acc);font-weight:700}
+.sm{min-height:32px;padding:0 10px;font-size:13px}
+.big{width:100%;min-height:48px;font-size:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.two .lbl{margin:0}
+input[type=text]{display:block;width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+input[type=color]{width:40px;height:40px;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--card);cursor:pointer;flex:none}
+.ck{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-height:36px;cursor:pointer}.ck input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc)}
+.rng button{min-height:32px;padding:0;font-weight:900;color:var(--ink)}
+.warn{color:light-dark(#b3261e,#ff9d8f);font-weight:700}
+#cv{background:repeating-conic-gradient(#d5d5d5 0 25%,#fff 0 50%) 0 0/20px 20px}
+.slots{gap:6px}.slot{min-height:42px;padding:0 13px;gap:7px}.slot.pg{background:var(--soft);color:var(--acc);opacity:1}.slot.pg.on{background:var(--pur);color:#fff;border-color:var(--pur)!important}
+.slot.op{background:var(--c)}.slot.op.on{border-color:var(--ink)!important}.slot.op span{max-width:7em}
+.hand{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px 3px;background:var(--felt);border-radius:12px;padding:8px}
+.hand p{grid-column:1/-1;margin:0;color:rgba(255,255,255,.85);text-align:center;font-size:14px;padding:12px 0}
 .t{display:block;min-height:0;padding:0;border:0;background:none;border-radius:6px;line-height:0;position:relative;transition:transform .12s}
 .t canvas{width:100%;height:auto;display:block}
-.t:hover{transform:translateY(-3px)}
-.hand .t:hover::after{content:"×";position:absolute;right:0;top:0;width:20px;height:20px;border-radius:50%;background:#e21b3c;color:#fff;font:700 15px/20px sans-serif;text-align:center}
-.e{aspect-ratio:var(--ar);border:2px dashed rgba(255,255,255,.45);border-radius:8px;display:grid;place-items:center;color:rgba(255,255,255,.7);font-size:13px;font-weight:700;margin:5%}
-.wait{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:var(--wait);border-radius:12px;padding:8px 12px;margin-top:8px;min-height:66px}
-.wait b{font-size:17px;margin-right:4px}.wait canvas{width:40px;height:auto}.wait span{font-size:14px}
-/* 選牌 */
-#optBox{background:var(--soft);border-radius:12px;padding:8px 12px 12px;margin-bottom:10px}
-.tgt{scroll-margin-top:12px;display:flex;gap:6px;overflow-x:auto;margin:8px 0;padding:2px}
-.tgt button{min-height:36px;flex:none;padding:0 11px}
-.tgt i,.slot i{display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--c);margin-right:6px}
-.pal{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:6px 3px}
+@media(hover:hover){.t:hover{transform:translateY(-3px)}.hand .t:hover::after{content:"×";position:absolute;right:0;top:0;width:18px;height:18px;border-radius:50%;background:#e21b3c;color:#fff;font:700 14px/18px sans-serif;text-align:center}}
+.e{aspect-ratio:var(--ar);border:2px dashed rgba(255,255,255,.45);border-radius:7px;display:grid;place-items:center;color:rgba(255,255,255,.7);font-size:12px;font-weight:700;margin:4%}
+.wait{display:flex;align-items:center;gap:5px;flex-wrap:wrap;background:var(--wait);border-radius:10px;padding:6px 10px;margin:8px 0 12px}
+.wait b{font-size:16px;margin-right:2px}.wait canvas{width:30px;height:auto}.wait span{font-size:13px}
+.pal{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px 3px}
 .pal .t[disabled]{opacity:.22;filter:grayscale(1)}
-.pal .t[data-n]:not([data-n="0"])::before{content:attr(data-n);position:absolute;right:-1px;top:-1px;z-index:1;min-width:18px;height:18px;border-radius:9px;background:var(--pur);color:#fff;font:700 11px/18px sans-serif;text-align:center}
-.th{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
-.th button{min-height:0;padding:6px 4px;font-size:12px;border-width:2px;display:flex;flex-direction:column;align-items:center;gap:3px}
-.th canvas{width:84px;height:auto}
-.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;min-height:38px;padding:0 10px}
-.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 18px}
-.half{max-width:calc(50% - 9px)}.wide{grid-column:span 2}.pre button{font-weight:700}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
-/* 圖片 */
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:10px 12px 0;flex:none}
-.tabs button{border-radius:10px 10px 0 0;border-bottom:3px solid transparent;padding:0 4px;font-weight:700;color:var(--mute)}
-.tabs button.on{color:var(--acc);border-bottom-color:var(--acc)!important}
-.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 12px 0;flex:none}
-.slot{color:#fff;background:var(--c);border:3px solid transparent;opacity:.75;padding:0 6px;font-weight:700;overflow:hidden;text-overflow:ellipsis}
-.slot.on{opacity:1;border-color:var(--ink)!important;background:var(--c)}
-/* 固定預覽：外層貼齊頂端(top:0)、不透明、滿版寬，留白用 padding，捲動內容才不會從縫隙或圓角透出來 */
-.stick{position:sticky;top:0;z-index:5;background:var(--card);padding:8px 12px;box-shadow:0 6px 8px -8px rgba(40,10,90,.35)}
-.mk{overflow:clip}
-.cv{position:relative;height:clamp(230px,42vh,520px);border-radius:12px;background:var(--soft);flex:none}
-.cv.drop{outline:3px dashed var(--acc)}
-#cv{position:absolute;inset:8px;margin:auto;max-width:calc(100% - 16px);max-height:calc(100% - 16px);touch-action:none;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.15);background:repeating-conic-gradient(#d5d5d5 0 25%,#fff 0 50%) 0 0/20px 20px}
-.sm{min-height:34px;padding:0 10px;font-size:13px}
-.set{padding:0 16px 14px}
-.rng{display:grid;grid-template-columns:4.6em minmax(0,1fr) 5.4em;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-top:4px}
-.rng output{font-size:12px;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
-input[type=range]{accent-color:var(--acc);width:100%;height:28px;margin:0}
-textarea,input[type=text],input[type=number]{display:block;width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;resize:vertical}
-input[type=number]{width:88px;display:inline-block;padding:6px 8px}
-.lbl{display:block;font-size:13px;color:var(--mute);margin:8px 0 3px}
-.lbl select{display:block;width:100%;margin-top:3px;color:var(--ink)}
-input[type=color]{width:40px;height:40px;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--card);cursor:pointer;flex:none}
-.bgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
-.bgs.pre{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
-.bgs button{min-height:0;padding:4px;border-width:2px;font-size:12px;display:flex;flex-direction:column;gap:2px;align-items:center}
+.pal .t[data-n]:not([data-n="0"])::before{content:attr(data-n);position:absolute;right:-1px;top:-1px;z-index:1;min-width:17px;height:17px;border-radius:9px;background:var(--pur);color:#fff;font:700 11px/17px sans-serif;text-align:center}
+.th,.bgs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.bgs.pre{grid-template-columns:repeat(3,minmax(0,1fr))}
+.th button,.bgs button{min-height:0;padding:4px 2px;font-size:12px;line-height:1.3;border-width:2px;display:flex;flex-direction:column;align-items:center;gap:3px;white-space:normal}
+.th canvas{width:100%;max-width:92px;height:auto}.bgs button{padding:4px}
 .bgs canvas{border:1px solid var(--line);width:100%;height:auto;border-radius:4px;background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0 0/10px 10px}
-.ck{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-height:36px;cursor:pointer}.ck input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc)}
-.pf{position:sticky;bottom:0;background:var(--card);z-index:6;border-top:1px solid var(--line);padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px}
-.pf>*{flex:1 1 auto}.pf .seg{flex:0 0 auto}
-.note{font-size:12px;color:var(--mute);margin:6px 0 0}
-.warn{color:light-dark(#b3261e,#ff9d8f);font-weight:700}
+@media(min-width:901px){.sub{display:none}}
+@media(max-width:900px){
+  .slots{gap:4px;padding:0 8px 8px}.slot{flex:1 1 auto;min-width:0;min-height:38px;padding:0 6px;font-size:13px;justify-content:center;border-width:2px;border-radius:9px}.slot.op span{display:none}
+  body[data-tab=pick]{--sheet:min(334px,54dvh)}
+  .sub{top:0;margin:-10px -12px 8px;padding:4px 12px 0}
+  .hand{max-width:330px;margin:0 auto;padding:6px}.hand+.wait{margin:6px 0 2px;padding:3px 10px;min-height:28px}.wait canvas{display:none}
+  .sub.ps{position:static;margin:0;padding:0;justify-content:center}.ps button{min-height:34px;padding:0 16px}
+  .pal{max-width:390px;margin:4px auto 0}.pal>*{display:none}.pal[data-s="0"]>[data-g="0"],.pal[data-s="1"]>[data-g="1"],.pal[data-s="2"]>[data-g="2"],.pal[data-s="3"]>[data-g="3"]{display:block}
+  .panel h2{margin-bottom:5px}.panel [data-p]>h2:first-child{display:none}
+}
+@media(max-width:600px){.th canvas{max-width:74px}}
+@media(max-width:900px) and (max-height:500px) and (orientation:landscape){body[data-tab=pick]{--sheet:auto}}
 dialog{border:0;border-radius:16px;padding:0;width:min(860px,94vw);height:min(760px,88dvh);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
 dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba(20,8,40,.55)}
 .dh{padding:14px 16px 10px;border-bottom:1px solid var(--line);flex:none}.dl{overflow-y:auto;padding:10px 16px 16px;display:grid;gap:8px;grid-auto-rows:max-content;align-content:start}
 .q{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;width:100%;min-height:0;padding:8px 10px;text-align:left;white-space:normal;align-items:center}
 .q strong{grid-row:1/3;min-width:3.6em;text-align:center;background:var(--soft);color:var(--acc);border-radius:8px;padding:6px 4px}.q canvas{width:100%;max-width:560px;height:auto}.q small{color:var(--mute);font-size:12px}
-.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);background:#1f1630;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;z-index:20}
-.toast.show{opacity:1;transform:translateX(-50%)}
-.site-foot{color:var(--mute);font-size:12px;padding:0 14px 8px;text-align:center}
-@media(max-width:960px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.app{padding:10px}.col{padding:12px}.hand{grid-template-columns:repeat(8,minmax(0,1fr))}.pal{grid-template-columns:repeat(9,minmax(0,1fr))}.stick{position:static;box-shadow:none}.cv{height:auto;aspect-ratio:4/3;max-height:46vh}}
-@media(max-width:520px){.two,.four{grid-template-columns:minmax(0,1fr)}.wide{grid-column:auto}.half{max-width:none}.tabs button{font-size:13px}.top p{font-size:12px}.auto>*{flex:1 1 auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -113,88 +183,109 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba
 <header class="top">
 <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="3" fill="#e21b3c"/><rect x="17" y="1" width="14" height="14" rx="3" fill="#1368ce"/><rect x="1" y="17" width="14" height="14" rx="3" fill="#d89e00"/><rect x="17" y="17" width="14" height="14" rx="3" fill="#26890c"/></svg>
 <div><h1>麻將題目產生器</h1><p>點牌組成手牌，自動算聽牌，做好 Kahoot 的題目圖、解答圖和選項圖</p></div>
+<div class="acts">
+  <button class="hb ud" id="bUndo" aria-label="復原" title="復原（Ctrl+Z）" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+  <button class="hb sv" id="bShare" aria-haspopup="true" aria-expanded="false" aria-controls="shareM"><svg viewBox="0 0 24 24"><path d="M12 15V3.500M7.500 7.500 12 3l4.500 4.500M7 11H5v10h14V11h-2"/></svg>分享</button>
+  <button class="hb sv" id="bMenu" aria-haspopup="true" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>下載</button>
+  <div class="menu" id="shareM" hidden>
+    <button class="pri" id="sOne">轉傳這張</button><button id="sAll">轉傳全部</button><button id="sCopy">複製圖片</button>
+    <p class="note" id="sNote"></p>
+  </div>
+  <div class="menu" id="menu" hidden>
+    <span class="lbl">檔案格式</span><div class="seg" id="fmt"></div>
+    <button class="pri" id="bSave">下載這張</button><button id="bZip">全部打包 ZIP</button>
+    <p class="note" id="note"></p>
+    <p class="note m cr">© 2026 skyeva. All rights reserved.</p>
+  </div>
+</div>
 </header>
 <main class="app">
-<section class="card col">
-  <div class="row auto">
-    <button class="pri" id="bAuto">自動選題</button>
-    <select id="lv" aria-label="難度"><option value="0">不限難度</option><option value="1">簡單 1–2 洞</option><option value="2">中等 3–4 洞</option><option value="3">困難 5–6 洞</option><option value="4">魔王 7–9 洞</option></select>
-    <select id="su" aria-label="花色"><option value="r">花色隨機</option><option value="0">萬子</option><option value="1">筒子</option><option value="2">條子</option></select>
-    <button id="bNew" title="由電腦隨機組出全新的牌型">隨機出新題</button>
-    <button id="bBank">題庫挑選</button>
-  </div>
-  <div class="row sp"><h2>你的手牌<small id="hc"></small></h2><div class="row"><button id="bSort">排序</button><button id="bClr">清空</button></div></div>
-  <div class="hw"><div class="hand" id="hand"></div><div class="wait" id="wait" role="status"></div></div>
-
-  <div class="row sp" style="margin-top:14px"><h2>選牌<small>同一張最多 4 張</small></h2></div>
-  <div class="tgt" id="tgt" aria-label="點牌要加到哪裡"></div>
-  <div id="optBox">
-      <h3 style="margin-top:4px">選項內容<small>點下方的牌加入，點已選的牌可移除</small></h3>
-      <div class="row" id="optT" style="min-height:58px;margin-bottom:8px"></div>
-      <input type="text" id="optX" maxlength="40" placeholder="選項文字（可不填），例如：3 洞">
-      <div class="row" style="margin-top:8px"><button class="soft" id="bOptT">自動出選項：聽哪幾張</button><button class="soft" id="bOptN">自動出選項：聽幾洞</button><button id="bOptC">清除此選項</button></div>
-    </div>
-  <div class="pal" id="pal"></div>
-
-  <h3>整套風格<small>一鍵換好牌面、背景、字型和文字裝飾</small></h3>
-  <div class="bgs pre" id="pre"></div>
-  <h3>麻將樣式</h3>
-  <div class="th" id="th"></div>
-  <div class="four">
-    <div class="wide"><h3>平面／立體</h3><div class="seg" id="shape"></div></div>
-    <div><h3>細節</h3><div class="row">
-      <label class="ck" id="backL"><input type="color" id="back" aria-label="牌背顏色">牌背</label><button id="bBack">還原</button>
-      <label class="ck"><input type="checkbox" id="shadow">陰影</label></div></div>
-    <div class="wide"><h3>麻將字體</h3><div class="seg" id="tf"></div></div>
-    <div class="wide"><h3>麻將字加粗</h3><div class="row" style="flex-wrap:nowrap"><button id="tbB" style="flex:none;font-weight:900">粗體</button><label class="rng" style="flex:1;grid-template-columns:minmax(0,1fr) 3em;margin:0"><input type="range" id="tb" min="0" max="8" aria-label="麻將字加粗程度"><output id="o_tb"></output></label></div></div>
-    <div><h3>白板</h3><div class="seg" id="wb"></div></div>
-    <div><h3>五萬寫法</h3><div class="seg" id="five"></div></div>
-  </div>
+<section class="card stage">
+  <div class="slots" id="slots" aria-label="要做的圖片"></div>
+  <div class="cv" id="cvw"><canvas id="cv" width="1200" height="800" aria-label="圖片預覽"></canvas></div>
+  <p class="hint" id="info"></p>
 </section>
 
-<section class="card col mk">
-  <div class="tabs" id="tabs"></div>
-  <div class="slots" id="slots"></div>
-  <div class="stick"><div class="cv" id="cvw"><canvas id="cv" width="1200" height="800" aria-label="圖片預覽"></canvas></div></div>
-  <div class="set">
-    <div class="row sp" style="margin-top:6px;flex-wrap:nowrap"><p class="note" id="info" style="margin:0"></p><div class="row" style="flex:none"><button class="sm" id="bGo">↑ 回去選牌</button><button class="sm" id="bUndo" disabled title="Ctrl+Z">復原</button><button class="sm" id="bPos">位置歸位</button></div></div>
-    <div id="txtBox">
-      <label class="lbl" for="txt">主要文字（Enter 可換行）</label><textarea id="txt" rows="2"></textarea>
-      <label class="lbl" for="sub">小標題（可不填）</label><input type="text" id="sub" maxlength="40">
-      <p class="note" id="nHint">文字裡的 {n} 會自動換成聽牌的洞數。</p>
+<aside class="card panel"><div class="pb">
+  <section data-tab="play">
+    <h2>自動出題<small>題庫 62 題，或由電腦組新牌型</small></h2>
+    <div class="two"><label class="lbl">難度<select id="lv"><option value="0">不限難度</option><option value="1">簡單 1–2 洞</option><option value="2">中等 3–4 洞</option><option value="3">困難 5–6 洞</option><option value="4">魔王 7–9 洞</option></select></label>
+      <label class="lbl">花色<select id="su"><option value="r">隨機</option><option value="0">萬子</option><option value="1">筒子</option><option value="2">條子</option></select></label></div>
+    <button class="pri big" id="bAuto" style="margin:10px 0 8px">自動選題</button>
+    <div class="row fill"><button id="bNew" title="由電腦隨機組出全新的牌型">隨機出新題</button><button id="bBank">題庫挑選</button></div>
+    <h2 class="gap">自動出四個選項<small>打 ✓ 的是正確答案</small></h2>
+    <div class="row fill"><button class="soft" id="bOptT">聽哪幾張</button><button class="soft" id="bOptN">聽幾洞</button></div>
+  </section>
+
+  <section data-tab="pick">
+    <div class="row sp" style="margin-bottom:6px;flex-wrap:nowrap"><h2 style="margin:0;gap:6px"><span id="hT"></span><small id="hc"></small></h2><div class="row" style="flex:none;gap:6px"><button class="sm" id="bSort">排序</button><button class="sm" id="bClr">清空</button></div></div>
+    <div class="hand" id="hand"></div>
+    <div class="wait" id="wait" role="status"></div>
+    <div class="sub ps" id="ps" aria-label="花色"><button data-g="0">筒</button><button data-g="1">條</button><button data-g="2">萬</button><button data-g="3">字</button></div>
+    <div class="pal" id="pal" data-s="2"></div>
+  </section>
+
+  <section data-tab="text">
+    <p class="note" id="noTxt">手牌圖只有麻將，沒有文字。要加文字請先切換到題目圖、解答圖或選項。</p>
+    <div id="txtAll">
+    <div class="sub"><button data-s="con">內容</button><button data-s="font">字體</button><button data-s="siz">大小</button><button data-s="col">顏色裝飾</button></div>
+    <div data-p="con">
+      <div id="txtBox"><h2>主要文字<small>Enter 可換行</small></h2><textarea id="txt" rows="2"></textarea>
+        <p class="note" id="nHint" style="margin-top:4px">輸入 {n} 會自動換成聽牌的洞數</p>
+        <label class="lbl" for="sub">小標題（可不填）</label><input type="text" id="sub" maxlength="40"></div>
+      <div id="optBox"><h2><span id="oT"></span><small>可不填</small></h2><input type="text" id="optX" maxlength="40" placeholder="例如：3 洞"></div>
+      <span class="lbl">文字位置</span><div class="seg" id="ord"></div>
     </div>
-    <h3>尺寸比例</h3><div class="seg" id="ratio"></div>
-    <div class="row" id="csz" style="margin-top:8px"><label>寬 <input type="number" id="cw" min="200" max="3000"></label><label>高 <input type="number" id="ch" min="200" max="3000"></label></div>
-    <h3>麻將顯示<small>放不下會自動換行</small></h3>
-    <div class="two">
+    <div data-p="font"><h2>字體</h2><div class="fonts" id="font"></div><p class="note">可上傳 TTF、OTF、WOFF，重新開啟網頁需再上傳一次</p></div>
+    <div data-p="siz"><h2>大小粗細</h2>
+      <label class="rng">文字大小<input type="range" id="ts" min="40" max="200"><output id="o_ts"></output></label>
+      <div class="rng"><button id="bdB">粗體</button><input type="range" id="bd" min="0" max="12" aria-label="文字加粗程度"><output id="o_bd"></output></div>
+      <label class="rng">描邊粗細<input type="range" id="sw" min="0" max="30"><output id="o_sw"></output></label></div>
+    <div data-p="col"><h2>顏色與裝飾</h2>
+      <div class="row" style="margin-bottom:8px"><label class="ck"><input type="color" id="color" aria-label="文字顏色">文字</label><label class="ck"><input type="color" id="stroke" aria-label="描邊顏色">描邊</label></div>
+      <div class="seg" id="deco"></div></div>
+    </div>
+  </section>
+
+  <section data-tab="style">
+    <div class="sub"><button data-s="pre">整套風格</button><button data-s="th">牌面</button><button data-s="tf">麻將字</button><button data-s="det">細節</button></div>
+    <div data-p="pre"><h2>整套風格<small>一次換好牌面、背景和文字</small></h2><div class="bgs pre" id="pre"></div></div>
+    <div data-p="th"><h2>牌面</h2><div class="seg" id="shape" style="margin-bottom:8px"></div><div class="th" id="th"></div></div>
+    <div data-p="tf"><h2>麻將字體</h2><div class="seg" id="tf"></div>
+      <div class="rng" style="margin-top:8px"><button id="tbB">粗體</button><input type="range" id="tb" min="0" max="8" aria-label="麻將字加粗程度"><output id="o_tb"></output></div></div>
+    <div data-p="det"><h2>細節</h2>
+      <div class="row"><label class="ck" id="backL"><input type="color" id="back" aria-label="牌背顏色">牌背顏色</label><button class="sm" id="bBack">還原</button><label class="ck"><input type="checkbox" id="shadow">陰影</label></div>
+      <div class="two"><div><span class="lbl">白板</span><div class="seg" id="wb"></div></div><div><span class="lbl">五萬寫法</span><div class="seg" id="five"></div></div></div></div>
+  </section>
+
+  <section data-tab="bg">
+    <h2>背景</h2>
+    <div class="row fill" style="margin-bottom:8px"><button class="pri" id="bUp">上傳背景圖</button><button class="soft" id="bBgAll">套用到全部</button></div>
+    <div class="bgs" id="bgs"></div>
+    <label class="ck" style="margin-top:8px"><input type="color" id="bgc" aria-label="自訂底色">自訂底色</label>
+    <label class="rng" id="fadeL">背景淡化<input type="range" id="fade" min="0" max="90" step="5"><output id="o_fade"></output></label>
+  </section>
+
+  <section data-tab="lay">
+    <h2>尺寸比例</h2><div class="seg rat" id="ratio"></div>
+    <div class="csize" id="csz"><label>寬 <input type="number" id="cw" min="200" max="3000"></label><span>×</span><label>高 <input type="number" id="ch" min="200" max="3000"></label><span>px</span></div>
+    <h2 class="gap">麻將大小<small>放不下會自動換行</small></h2>
     <label class="rng">顯示比例<input type="range" id="scale" min="30" max="400" step="2"><output id="o_scale"></output></label>
     <label class="rng">牌距<input type="range" id="gap" min="0" max="40"><output id="o_gap"></output></label>
-    </div>
-    <div class="row"><button id="b1">排成一排</button><button id="b2">排成兩排</button>
-      <label class="ck" id="splL"><input type="checkbox" id="split">字牌另起一排</label><label class="ck"><input type="checkbox" id="plate">牌後加底板</label><label class="ck" id="showL"><input type="checkbox" id="showHand">一起顯示手牌</label></div>
-    <h3>背景</h3><div class="bgs" id="bgs"></div>
-    <div class="row" style="margin-top:8px"><label class="ck"><input type="color" id="bgc" aria-label="自訂底色">自訂底色</label><button id="bUp">上傳背景圖</button><button id="bBgAll">背景套用到全部圖片</button></div>
-    <label class="rng half" id="fadeL">背景淡化<input type="range" id="fade" min="0" max="90" step="5"><output id="o_fade"></output></label>
-    <div id="styBox"><h3>文字樣式</h3>
-      <div class="two">
-        <div>
-          <label class="lbl">字型<select id="font"></select></label>
-          <label class="rng" style="margin-top:10px">文字大小<input type="range" id="ts" min="40" max="200"><output id="o_ts"></output></label>
-          <div class="rng"><button id="bdB" style="min-height:36px;padding:0;font-weight:900;color:var(--ink)">粗體</button><input type="range" id="bd" min="0" max="12" aria-label="文字加粗程度"><output id="o_bd"></output></div>
-          <label class="rng">描邊粗細<input type="range" id="sw" min="0" max="30"><output id="o_sw"></output></label>
-        </div>
-        <div>
-          <span class="lbl">位置</span><div class="seg" id="ord"></div>
-          <span class="lbl">文字裝飾</span><div class="seg" id="deco"></div>
-          <span class="lbl">顏色與字型檔</span><div class="row"><label class="ck"><input type="color" id="color" aria-label="文字顏色">文字</label><label class="ck"><input type="color" id="stroke" aria-label="描邊顏色">描邊</label><button id="bFont">上傳字型檔</button></div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="pf"><div class="seg" id="fmt"></div><button class="pri" id="bSave">下載這張</button><button id="bZip">全部打包 ZIP</button></div>
-</section>
+    <div class="row fill" style="margin-top:6px"><button id="b1">排成一排</button><button id="b2">排成兩排</button><button id="bPos">位置歸位</button></div>
+    <div class="row" style="margin-top:6px"><label class="ck" id="splL"><input type="checkbox" id="split">字牌另起一排</label><label class="ck"><input type="checkbox" id="plate">牌後加底板</label><label class="ck" id="showL"><input type="checkbox" id="showHand">一起顯示手牌</label></div>
+  </section>
+</div></aside>
+<nav class="tabs" id="tabs" aria-label="設定項目">
+  <button data-t="play"><svg viewBox="0 0 24 24"><path d="m12 3 2.6 5.600 6 .8-4.400 4.200 1.100 6-5.300-2.900-5.300 2.900 1.100-6L3.400 9.400l6-.8z"/></svg>出題</button>
+  <button data-t="pick"><svg viewBox="0 0 24 24"><rect x="4" y="3.500" width="7" height="10" rx="1.500"/><rect x="13" y="3.500" width="7" height="10" rx="1.500"/><path d="M12 17.500v4M10 19.500h4"/></svg>選牌</button>
+  <button data-t="text"><svg viewBox="0 0 24 24"><path d="M5 7V4.500h14V7M12 4.500V20M9 20h6"/></svg>文字</button>
+  <button data-t="style"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></svg>樣式</button>
+  <button data-t="bg"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.500" cy="9.500" r="1.600"/><path d="m4 18 5.500-5 3.500 3 3-2.500 4.500 4"/></svg>背景</button>
+  <button data-t="lay"><svg viewBox="0 0 24 24"><path d="M7 2.500V17h14.500M2.500 7H17v14.500"/></svg>版面</button>
+</nav>
 </main>
-<footer class="site-foot">© 2026 skyeva. All rights reserved.</footer>
+<footer class="site-foot"><div>© 2026 skyeva. All rights reserved.</div></footer>
 <dialog id="dlg" aria-label="題庫"><div class="dh"><div class="row sp"><h2>題庫<small id="bc"></small></h2><button id="bX">關閉</button></div><div class="seg" id="bf" style="margin-top:8px"></div><p class="note">牌型整理自網路教學文章；原文不足 16 張的，已補上不影響答案的字牌刻子。</p></div><div class="dl" id="bl"></div></dialog>
 <input type="file" id="f2" accept=".ttf,.otf,.woff,.woff2" hidden>
 <input type="file" id="f1" accept="image/*" hidden>
@@ -429,9 +520,9 @@ async function saveFile(name,blob){
 
 const KC=['#e21b3c','#1368ce','#b98600','#26890c'];
 const RAT={'3:2':[1200,800],'4:3':[1200,900],'16:9':[1280,720],'1:1':[1000,1000],'長條':[1600,400]};
-const FONTS=[['Noto Sans TC',900,'思源黑體・特粗'],['Noto Sans TC',700,'思源黑體・粗'],['Noto Serif TC',900,'思源宋體'],['LXGW WenKai TC',700,'霞鶩文楷'],['Iansui',400,'芫荽（手寫感）'],['Huninn',400,'粉圓（圓體）'],['LXGW Marker Gothic',400,'霞鶩漫黑（麥克筆）']];
+const FONTS=[['Noto Sans TC',900,'思源黑特粗'],['Noto Sans TC',700,'思源黑體'],['Noto Serif TC',900,'思源宋體'],['LXGW WenKai TC',700,'霞鶩文楷'],['Iansui',400,'芫荽手寫'],['Huninn',400,'粉圓體'],['LXGW Marker Gothic',400,'麥克筆']];
 const FB='"PingFang TC","Microsoft JhengHei","Heiti TC",sans-serif';
-const TAB={q:'手牌圖',full:'完整題目圖',ans:'解答圖',opt:'選項圖'};
+const TAB={full:'題目圖',q:'手牌圖',ans:'解答圖'};
 
 /* ===== 插畫小物 ===== */
 const IL={th:'illus',shape:'top',back:'',shadow:false,wb:'',five:''};
@@ -494,11 +585,11 @@ let upImg=null,upUrl='';
 
 /* ===== 狀態 ===== */
 const M=(o)=>({ratio:'3:2',cw:1200,ch:800,scale:100,gap:0,bg:'white',bgc:'#ffffff',fade:0,plate:false,showHand:false,txt:'',sub:'',font:0,ts:100,sw:0,color:'#1f1630',stroke:'#ffffff',ord:'top',bd:0,deco:'',split:false,tx:0,ty:0,hx:0,hy:0,...o});
-const DEF=()=>({v:1,hand:parse('1233456789m555666z'),th:'illus',shape:'top',back:'',tf:'',tb:0,shadow:true,wb:'',five:'',tab:'full',tgt:-1,cur:0,fmt:'png',auto:'tile',opts:[0,1,2,3].map(()=>({t:[],x:''})),
+const DEF=()=>({v:1,hand:parse('1233456789m555666z'),th:'illus',shape:'top',back:'',tf:'',tb:0,shadow:true,wb:'',five:'',tab:'full',cur:0,fmt:'png',auto:'tile',opts:[0,1,2,3].map(()=>({t:[],x:''})),
  m:{q:M({bg:'none',scale:100}),full:M({bg:'scene',txt:'請問這副牌聽哪幾張？',font:5,bd:6,deco:'ray',ord:'bot',split:true,scale:78,color:BG.scene.c,stroke:BG.scene.o}),ans:M({bg:'scene',txt:'答案：聽 {n} 洞',font:5,bd:6,color:BG.scene.c,stroke:BG.scene.o,scale:130,showHand:true}),opt:M({scale:170,font:0})}});
 let S=DEF();const KEY='kahoot-mahjong1';
 function load(o){if(!o||o.v!==1)return;const d=DEF();S={...d,...o,m:{}};for(const k in d.m)S.m[k]={...d.m[k],...(o.m||{})[k]};
- if(!TH[S.th])S.th='illus';if(S.tf&&(!TF[S.tf]||(S.tf==='up'&&!RD.up)))S.tf='';if(!SHAPE[S.shape])S.shape='top';for(const k in S.m){const m=S.m[k];if(!BG[m.bg]||(m.bg==='img'&&!upImg))m.bg='white';if(m.ratio!=='custom'&&!RAT[m.ratio])m.ratio='3:2'}}
+ if(!TH[S.th])S.th='illus';if(S.tf&&(!TF[S.tf]||(S.tf==='up'&&!RD.up)))S.tf='';if(!SHAPE[S.shape])S.shape='top';if(S.tab!=='opt'&&!TAB[S.tab])S.tab='full';const g=S.hand.find(t=>t<27);if(g!==undefined)suit([2,0,1][g/9|0]);for(const k in S.m){const m=S.m[k];if(!BG[m.bg]||(m.bg==='img'&&!upImg))m.bg='white';if(m.ratio!=='custom'&&!RAT[m.ratio])m.ratio='3:2'}}
 const m=()=>S.m[S.tab],W16=()=>S.hand.length===16?waits(S.hand):[];
 let WT=[];
 
@@ -554,34 +645,35 @@ function render(cv,k,i,pv){
 /* ===== 畫面 ===== */
 let raf=0,L={},drag=null;const cv=$('cv');
 function draw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;const [W,H]=dimsOf(S.tab);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}L=render(cv,S.tab,S.cur,true);
- $('o_scale').textContent=`${m().scale}%`;
  const n=$('info');n.classList.toggle('warn',S.tab!=='opt'&&S.hand.length!==16);
- n.textContent=S.tab!=='opt'&&S.hand.length!==16?`手牌目前 ${S.hand.length} 張，要選滿 16 張才能算出聽牌。`:(L.per?`每排最多 ${L.per} 張，共 ${L.n} 排。`:'')+(L.shr?'已自動縮小，讓全部的牌放得進圖片。':'')+'可直接拖曳圖上的文字和麻將。'});
+ n.textContent=S.tab!=='opt'&&S.hand.length!==16?`手牌目前 ${S.hand.length} 張，要選滿 16 張才能算出聽牌。`:(L.per?`每排最多 ${L.per} 張，共 ${L.n} 排。`:'')+(L.shr?'已自動縮小，讓全部的牌放得進圖片。':'')+'點圖上的文字或麻將可編輯，按住可拖曳位置。'});
  ck()}
 const mini=(t,w=72)=>{const q=tile(t,w,{...S,shadow:false}),c=document.createElement('canvas');c.width=q.w;c.height=q.h;c.getContext('2d').drawImage(q.cv,-q.pad,-q.pad);return c};
 function tbtn(t,lab){const b=document.createElement('button');b.className='t';b.type='button';b.setAttribute('aria-label',lab);b.title=lab;b.append(mini(t));return b}
+const isO=()=>S.tab==='opt';
 function drawHand(){
- WT=W16();const el=$('hand');el.style.setProperty('--ar',DIM[S.shape][0]+'/'+DIM[S.shape][1]);el.textContent='';
- S.hand.forEach((t,i)=>{const b=tbtn(t,'取消 '+tname(t));b.onclick=()=>{S.hand.splice(i,1);S.tgt=-1;handed()};el.append(b)});
- for(let i=S.hand.length;i<16;i++){const e=document.createElement('div');e.className='e';e.textContent=i+1;el.append(e)}
- $('hc').textContent=`${S.hand.length}／16 張，點牌可取消`;
+ WT=W16();const el=$('hand'),a=tgtArr();el.style.setProperty('--ar',DIM[S.shape][0]+'/'+DIM[S.shape][1]);el.textContent='';
+ a.forEach((t,i)=>{const b=tbtn(t,'取消 '+tname(t));b.onclick=()=>{a.splice(i,1);if(isO()){S.auto='';opted()}else handed()};el.append(b)});
+ if(!isO())for(let i=a.length;i<16;i++){const e=document.createElement('div');e.className='e';e.textContent=i+1;el.append(e)}
+ else if(!a.length){const p=document.createElement('p');p.textContent='點下面的牌加入這個選項';el.append(p)}
+ $('hT').textContent=isO()?`選項${S.cur+1} 的麻將`:'你的手牌';$('hc').textContent=isO()?'點牌可取消':`${a.length}／16 張，點牌可取消`;$('bSort').hidden=isO();
  const w=$('wait');w.textContent='';const b=document.createElement('b'),s=document.createElement('span');
- if(S.hand.length<16){s.textContent=`再選 ${16-S.hand.length} 張就會自動計算聽牌`;w.append(s)}
- else if(!WT.length){b.textContent='沒有聽牌';s.textContent='這 16 張還差一步以上，換幾張試試';w.append(b,s)}
- else{b.textContent='聽';w.append(b);WT.forEach(t=>w.append(mini(t,60)));s.textContent=`共 ${WT.length} 洞：${tnames(WT)}`;w.append(s)}
+ if(S.hand.length<16){s.textContent=isO()?'手牌選滿 16 張後才會算出正確答案':`再選 ${16-S.hand.length} 張就會自動計算聽牌`;w.append(s)}
+ else if(!WT.length){b.textContent='沒有聽牌';s.textContent='換幾張試試';w.append(b,s)}
+ else{b.textContent=isO()?'正解 聽':'聽';w.append(b);WT.forEach(t=>w.append(mini(t,60)));s.textContent=`${WT.length} 洞：${tnames(WT)}`;w.append(s)}
 }
-const tgtArr=()=>S.tgt<0?S.hand:S.opts[S.tgt].t;
+const tgtArr=()=>isO()?S.opts[S.cur].t:S.hand;
 function drawPal(full){const el=$('pal');
- if(full||!el.children.length){el.textContent='';PAL.forEach(r=>{r.forEach(t=>{const b=tbtn(t,tname(t));b.dataset.t=t;b.onclick=()=>pick(t);el.append(b)});for(let i=r.length;i<9;i++)el.append(document.createElement('i'))})}
- const a=tgtArr(),c=cnt(a),fullH=S.tgt<0&&a.length>15;
- el.querySelectorAll('.t').forEach(b=>{const n=c[b.dataset.t];b.dataset.n=n;b.disabled=n>3||(S.tgt>=0&&n>0)||(S.tgt>=0&&a.length>15);b.style.opacity=fullH?'.55':''});
- $('tgt').innerHTML=[-1,0,1,2,3].map(i=>`<button data-i="${i}" class="${S.tgt===i?'on':''}">${i<0?'加到手牌':`<i style="--c:${KC[i]}"></i>加到選項${i+1}`}</button>`).join('')}
-$('tgt').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.tgt=+b.dataset.i;if(S.tgt>=0){S.cur=S.tgt;S.tab='opt'}else if(S.tab==='opt')S.tab='full';ui()};
+ if(full||!el.children.length){el.textContent='';PAL.forEach((r,g)=>{r.forEach(t=>{const b=tbtn(t,tname(t));b.dataset.t=t;b.dataset.g=g;b.onclick=()=>pick(t);el.append(b)});for(let i=r.length;i<9;i++)el.append(document.createElement('i'))})}
+ const a=tgtArr(),c=cnt(a),fullH=!isO()&&a.length>15;
+ el.querySelectorAll('.t').forEach(b=>{const n=c[b.dataset.t];b.dataset.n=n;b.disabled=n>3||(isO()&&(n>0||a.length>15));b.style.opacity=fullH?'.55':''});}
+function suit(g){$('pal').dataset.s=g;for(const b of $('ps').children)b.classList.toggle('on',b.dataset.g===String(g))}
+$('ps').onclick=e=>{const b=e.target.closest('button');if(b)suit(b.dataset.g)};
 function pick(t){
- if(S.tgt<0){if(S.hand.length>15){toast('手牌已滿 16 張，先點掉一張再換');return}S.hand.push(t);handed()}
- else{const o=S.opts[S.tgt];o.t=order([...o.t,t]);S.auto='';opted()}}
+ if(!isO()){if(S.hand.length>15){toast('手牌已滿 16 張，先點掉一張再換');return}S.hand.push(t);handed()}
+ else{const o=S.opts[S.cur];o.t=order([...o.t,t]);S.auto='';opted()}}
 function handed(){drawHand();if(S.auto&&WT.length)autoOpt(S.auto);drawPal();drawOpt();draw()}
-function opted(){drawPal();drawOpt();draw()}
+function opted(){drawHand();drawPal();drawOpt();draw()}
 
 /* 選項 */
 const same=(a,b)=>a.length===b.length&&order(a).join()===order(b).join();
@@ -601,14 +693,13 @@ function autoOpt(kind){
   L4=shuf([WT,...out]).map(t=>({t:order(t),x:''}));while(L4.length<4)L4.push({t:[],x:''})}
  S.opts=L4}
 function drawOpt(){
- $('slots').hidden=$('optBox').hidden=S.tab!=='opt';
- $('slots').innerHTML='';S.opts.forEach((o,i)=>{const b=document.createElement('button');b.className='slot'+(i===S.cur?' on':'');b.style.setProperty('--c',KC[i]);b.textContent=(right(o)?'✓ ':'')+(o.t.length?tnames(o.t):o.x||'選項'+(i+1));b.title='選項'+(i+1)+(right(o)?'（正確答案）':'');b.onclick=()=>{S.cur=S.tgt=i;ui()};$('slots').append(b)});
- const o=S.opts[S.cur],el=$('optT');el.textContent='';o.t.forEach((t,i)=>{const b=tbtn(t,'移除 '+tname(t));b.style.width='42px';b.onclick=()=>{o.t.splice(i,1);S.auto='';opted()};el.append(b)});
- if(!o.t.length){const s=document.createElement('span');s.className='note';s.textContent='這個選項還沒有麻將';el.append(s)}
- if(document.activeElement!==$('optX'))$('optX').value=o.x}
+ const el=$('slots');el.textContent='';
+ const add=(cls,on,fn,...ch)=>{const b=document.createElement('button');b.className='slot '+cls+(on?' on':'');b.append(...ch);b.onclick=()=>{fn();ui()};el.append(b);return b};
+ for(const k in TAB)add('pg',S.tab===k,()=>{S.tab=k},TAB[k]);
+ S.opts.forEach((o,i)=>{const n=document.createElement('b'),t=document.createElement('span');n.textContent=(right(o)?'✓':'')+(i+1);t.textContent=o.t.length?tnames(o.t):o.x||'選項';const b=add('op',isO()&&S.cur===i,()=>{S.tab='opt';S.cur=i;const g=[...o.t,...S.hand].find(t=>t<27);if(g!==undefined)suit([2,0,1][g/9|0])},n,t);b.style.setProperty('--c',KC[i]);b.title='選項'+(i+1)+(right(o)?'（正確答案）':'')});
+ $('oT').textContent=`選項${S.cur+1} 的文字`;if(document.activeElement!==$('optX'))$('optX').value=S.opts[S.cur].x}
 $('optX').oninput=e=>{S.opts[S.cur].x=e.target.value;S.auto='';drawOpt();fontLoad();draw()};
 for(const [id,k]of[['bOptT','tile'],['bOptN','num']])$(id).onclick=()=>{if(!WT.length){toast('手牌要先選滿 16 張並且聽牌');return}autoOpt(k);opted();toast('已產生四個選項，打 ✓ 的是正確答案')};
-$('bOptC').onclick=()=>{S.opts[S.cur]={t:[],x:''};S.auto='';opted()};
 
 /* 樣式 */
 function drawTh(){$('th').innerHTML='';for(const k in TH){const b=document.createElement('button');b.className=S.th===k?'on':'';const c=document.createElement('canvas');c.width=252;const D=DIM[S.shape],h=80*D[1]/D[0];c.height=h+8;const x=c.getContext('2d');[4,13,32].forEach((t,i)=>drawTile(x,t,4+i*83,2,78,{th:k,shape:S.shape,back:'',shadow:false,wb:S.wb,five:S.five,tf:S.tf,tb:S.tb}));b.append(c,TH[k].n);b.onclick=()=>{S.th=k;S.back='';skin()};$('th').append(b)}}
@@ -621,12 +712,12 @@ function drawTf(){$('tf').innerHTML=[['','依樣式'],...tfs().map(k=>[k,TF[k][0
 SY.push(drawTf);$('tf').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;if(v==='+'){upTo='tile';$('f2').click();return}S.tf=v;if(v&&!RD[v]&&TF[v][1])toast('這個字體還在載入，稍等一下會自動換上');skin()};
 const tbS=()=>{$('tb').value=S.tb;$('o_tb').textContent=S.tb||'無';$('tbB').classList.toggle('on',S.tb>0)};SY.push(tbS);
 $('tb').oninput=e=>{S.tb=+e.target.value;tbS();draw()};$('tb').onchange=()=>skin();$('tbB').onclick=()=>{S.tb=S.tb?0:3;skin()};
-let upTo='text';$('bFont').onclick=()=>{upTo='text';$('f2').click()};
+let upTo='text';
 $('f2').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const ff=new FontFace('UserFont',await f.arrayBuffer());await ff.load();for(const o of[...document.fonts])if(o.family.replace(/"/g,'')==='UserFont')document.fonts.delete(o);document.fonts.add(ff);RD.up=(RD.up||0)+1;let i=FONTS.findIndex(a=>a[0]==='UserFont');if(i<0)i=FONTS.push(['UserFont',400,''])-1;FONTS[i][2]='上傳：'+f.name.slice(0,24);fontList();if(upTo==='tile')S.tf='up';else m().font=i;skin();toast('字型已套用，重新整理頁面後要再上傳一次')}catch(x){toast('這個字型檔打不開，請用 TTF、OTF 或 WOFF')}};
 /* 整套風格 */
 const PRE=[['復古插畫','illus','top','scene',5,6,'bot','ray',0],['貓咪','paw','top','cat',5,5,'top','spark',12],['甜點婚禮','sweet','top','cloud',5,5,'top','wave',14],['水果派對','fruit','top','fruity',5,6,'top','pill',0],['微笑童趣','smile','top','sunny',5,5,'top','wave',14],['新年喜慶','red','top','lucky',2,3,'top','',10],['傳統牌桌','trad','top','table',2,0,'top','',0],['婚禮粉','pink','bot','rose',2,2,'top','wave',0]];
 function drawPre(){const el=$('pre');el.textContent='';PRE.forEach(p=>{const b=document.createElement('button');b.className=S.th===p[1]&&S.m.full.bg===p[3]?'on':'';const c=document.createElement('canvas');c.width=270;c.height=180;const x=c.getContext('2d');x.save();BG[p[3]].d(x,270,180,S.m.full);x.restore();[4,18,13,31].forEach((t,i)=>drawTile(x,t,45+i*46,42,44,{th:p[1],shape:p[2],back:'',shadow:true,wb:'',five:'',tf:'',tb:0}));b.append(c,p[0]);b.onclick=()=>usePre(p);el.append(b)})}
-function usePre([n,th,sh,bg,font,bd,ord,dc,sw]){Object.assign(S,{th,shape:sh,back:'',tf:'',tb:0});for(const k of['full','ans']){Object.assign(S.m[k],{font,bd,sw,deco:dc,ord:k==='ans'?'top':ord,fade:0,tx:0,ty:0,hx:0,hy:0});setBg(bg,S.m[k])}Object.assign(S.m.opt,{font,bd,color:TH[th].mn});if(S.tab==='q'||S.tab==='opt'){S.tab='full';S.tgt=-1}fontLoad();ui(true);toast('已套用「'+n+'」')}
+function usePre([n,th,sh,bg,font,bd,ord,dc,sw]){Object.assign(S,{th,shape:sh,back:'',tf:'',tb:0});for(const k of['full','ans']){Object.assign(S.m[k],{font,bd,sw,deco:dc,ord:k==='ans'?'top':ord,fade:0,tx:0,ty:0,hx:0,hy:0});setBg(bg,S.m[k])}Object.assign(S.m.opt,{font,bd,color:TH[th].mn});if(S.tab==='q'||isO())S.tab='full';fontLoad();ui(true);toast('已套用「'+n+'」')}
 seg('wb',[['','依樣式'],['frame','有框'],['blank','空白']],()=>S.wb,v=>{S.wb=v;skin()});
 seg('five',[['','依樣式'],['五','五'],['伍','伍']],()=>S.five,v=>{S.five=v;skin()});
 SY.push(()=>{$('back').value=S.back||TH[S.th].back;$('shadow').checked=S.shadow});
@@ -634,11 +725,24 @@ $('back').onchange=e=>{S.back=e.target.value;skin()};$('bBack').onclick=()=>{S.b
 $('shadow').onchange=e=>{S.shadow=e.target.checked;draw()};
 
 /* 分頁與設定 */
-seg('tabs',Object.entries(TAB),()=>S.tab,v=>{S.tab=v;S.tgt=v==='opt'?S.cur:-1;ui()});
-seg('ratio',[...Object.keys(RAT).map(k=>[k,k]),['custom','自訂']],()=>m().ratio,v=>{const q=m();if(v==='custom'&&q.ratio!=='custom')[q.cw,q.ch]=dimsOf(S.tab);q.ratio=v;sync();draw()});
+/* 設定分頁：一次只看一類；手機再點一次可收起 */
+const mq=matchMedia('(max-width:900px)');let ptab='pick';
+function setTab(t){ptab=t;document.body.dataset.tab=t;for(const b of $('tabs').children){b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-expanded',b.dataset.t===t)}document.querySelectorAll('.panel section').forEach(e=>e.classList.toggle('cur',e.dataset.tab===t));document.querySelector('.panel').scrollTop=0}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(mq.matches&&b.dataset.t===ptab?'':b.dataset.t)};
+mq.addEventListener('change',()=>{if(!ptab)setTab('pick')});
+document.querySelectorAll('.sub:not(.ps)').forEach(u=>{const sec=u.parentElement,go=v=>{for(const b of u.children)b.classList.toggle('on',b.dataset.s===v);sec.querySelectorAll('[data-p]').forEach(p=>p.classList.toggle('off',p.dataset.p!==v))};u.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)go(b.dataset.s)});go(u.children[0].dataset.s)});
+/* 手機鍵盤打開時，版面縮在鍵盤上方 */
+if(window.visualViewport){const vv=visualViewport,ty=['txt','sub','optX'],f=()=>{const ae=document.activeElement,kb=mq.matches&&ae&&ty.includes(ae.id)&&vv.scale<1.05&&innerHeight-vv.height>120;document.body.classList.toggle('kb',!!kb);if(kb){document.body.style.setProperty('--vh',vv.height+'px');scrollTo(0,0)}else document.body.style.removeProperty('--vh')};vv.addEventListener('resize',f);for(const i of ty)$(i).addEventListener('blur',()=>setTimeout(f,50))}
+const menu=(o,id='menu')=>{[['menu','bMenu'],['shareM','bShare']].forEach(([a,b])=>{const v=!!o&&a===id;$(a).hidden=!v;$(b).setAttribute('aria-expanded',v)})};
+$('bMenu').onclick=()=>{const o=$('menu').hidden;menu(o);$('bZip').textContent=`全部打包 ZIP（${need().length} 張）`};
+$('bShare').onclick=()=>{const o=$('shareM').hidden;menu(o,'shareM');if(o)prepShare()};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.acts'))menu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
+seg('ratio',[...Object.keys(RAT).map(k=>[k,`<span class="ri"><i style="width:${Math.round(RAT[k][0]/RAT[k][1]*(k==='長條'?7:15))}px;height:${k==='長條'?7:15}px"></i></span>${k}`]),['custom','<span class="ri"><i style="width:18px;height:15px;border-style:dashed"></i></span>自訂']],()=>m().ratio,v=>{const q=m();if(v==='custom'&&q.ratio!=='custom')[q.cw,q.ch]=dimsOf(S.tab);q.ratio=v;sync();draw()});
 seg('ord',[['top','文字在上'],['bot','文字在下']],()=>m().ord,v=>{m().ord=v;m().tx=m().ty=m().hx=m().hy=0;sync();draw()});
 seg('fmt',[['png','PNG'],['jpg','JPG']],()=>S.fmt,v=>{S.fmt=v;sync();ck()});
-const fontList=()=>{$('font').textContent='';FONTS.forEach((f,i)=>{const o=document.createElement('option');o.value=i;o.textContent=f[2];$('font').append(o)})};fontList();
+const fontList=()=>{const el=$('font');el.textContent='';const add=(t,n,fam,wt,fn)=>{const b=document.createElement('button'),g=document.createElement('b'),s=document.createElement('span');b.type='button';g.textContent=t;s.textContent=n;b.title=n;if(fam)g.style.cssText=`font-family:"${fam}",${FB};font-weight:${wt}`;b.append(g,s);b.onclick=fn;el.append(b);return b};
+ FONTS.forEach((f,i)=>add('聽',f[2],f[0],f[1],()=>{m().font=i;sync();fontLoad();draw()}));add('＋','上傳字體','',0,()=>{upTo='text';$('f2').click()}).className='up'};fontList();SY.push(()=>[...$('font').children].forEach((b,i)=>b.classList.toggle('on',i===m().font)));
 seg('deco',[['','無'],['ray','放射線'],['spark','星星'],['wave','波浪底線'],['pill','圓角框']],()=>m().deco,v=>{m().deco=v;sync();draw()});
 $('bdB').onclick=()=>{m().bd=m().bd?0:6;sync();draw()};SY.push(()=>$('bdB').classList.toggle('on',m().bd>0));
 const R=(id,f)=>{$(id).oninput=e=>{m()[id]=+e.target.value;$('o_'+id).textContent=f(m()[id]);draw()};SY.push(()=>{$(id).value=m()[id];$('o_'+id).textContent=f(m()[id])})};
@@ -647,13 +751,11 @@ for(const id of['color','stroke','bgc'])$(id).oninput=e=>{m()[id]=e.target.value
 for(const id of['plate','showHand','split'])$(id).onchange=e=>{m()[id]=e.target.checked;draw()};
 for(const id of['txt','sub'])$(id).oninput=e=>{m()[id]=e.target.value;fontLoad();draw()};
 for(const id of['cw','ch'])$(id).onchange=e=>{const v=+e.target.value;if(v>0)m()[id]=Math.max(200,Math.min(3000,Math.round(v)));sync();draw()};
-$('font').onchange=e=>{m().font=+e.target.value;fontLoad();draw()};
-SY.push(()=>{const q=m(),t=S.tab;for(const i of['color','stroke','bgc','cw','ch','font'])$(i).value=q[i];for(const i of['txt','sub'])if(document.activeElement!==$(i))$(i).value=q[i];$('plate').checked=q.plate;$('showHand').checked=q.showHand;$('split').checked=q.split;$('splL').hidden=t==='opt';if(!FONTS[q.font])q.font=0;
- $('csz').hidden=q.ratio!=='custom';$('txtBox').hidden=t==='q'||t==='opt';$('styBox').hidden=t==='q';$('showL').hidden=t!=='ans';$('fadeL').hidden=q.bg==='none'});
+SY.unshift(()=>{const q=m(),t=S.tab;if(!FONTS[q.font])q.font=0;for(const i of['color','stroke','bgc','cw','ch'])$(i).value=q[i];for(const i of['txt','sub'])if(document.activeElement!==$(i))$(i).value=q[i];$('plate').checked=q.plate;$('showHand').checked=q.showHand;$('split').checked=q.split;$('splL').hidden=t==='opt';
+ $('csz').hidden=q.ratio!=='custom';$('txtBox').hidden=t==='opt';$('optBox').hidden=t!=='opt';$('txtAll').hidden=t==='q';$('noTxt').hidden=t!=='q';$('showL').hidden=t!=='ans';$('fadeL').hidden=q.bg==='none'});
 const shown=()=>S.tab==='ans'?WT.length:S.tab==='opt'?S.opts[S.cur].t.length:S.hand.length;
 function rowsTo(r){const n=shown();if(!n)return;const per=Math.ceil(n/r),q=m();q.split=false;q.gap=Math.min(q.gap,10);q.scale=Math.max(30,Math.min(400,Math.floor(805/(per+(per-1)*q.gap/100))));sync();draw()}
 $('b1').onclick=()=>rowsTo(1);$('b2').onclick=()=>rowsTo(2);
-$('bGo').onclick=()=>$('tgt').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 $('bPos').onclick=()=>{Object.assign(m(),{tx:0,ty:0,hx:0,hy:0});draw()};
 function drawBg(){const el=$('bgs');el.innerHTML='';for(const k in BG){if(k==='img'&&!upImg)continue;const b=document.createElement('button');b.className=m().bg===k?'on':'';const c=document.createElement('canvas');c.width=150;c.height=100;BG[k].d(c.getContext('2d'),150,100,m());b.append(c,BG[k].n);b.onclick=()=>setBg(k);el.append(b)}}
 function setBg(k,q=m()){q.bg=k;q.color=BG[k].c;q.stroke=BG[k].o;if(q===m()){drawBg();sync();draw()}}
@@ -669,14 +771,14 @@ const cw0=$('cvw');cw0.ondragover=e=>{e.preventDefault();cw0.classList.add('drop
 /* 拖曳 */
 const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
 const inR=(p,r)=>r&&p[0]>=r[0]-10&&p[1]>=r[1]-10&&p[0]<=r[0]+r[2]+10&&p[1]<=r[1]+r[3]+10,hit=p=>inR(p,L.t)?'t':inR(p,L.h)?'h':'';
-cv.onpointerdown=e=>{const p=pt(e),k=hit(p);if(!k)return;cv.setPointerCapture(e.pointerId);const q=m();drag={k,p,x:q[k+'x'],y:q[k+'y']};draw()};
-cv.onpointermove=e=>{const p=pt(e);if(!drag){cv.style.cursor=hit(p)?'move':'default';return}const q=m(),s=v=>Math.abs(v)<.012?0:Math.max(-.9,Math.min(.9,v));q[drag.k+'x']=s(drag.x+(p[0]-drag.p[0])/cv.width);q[drag.k+'y']=s(drag.y+(p[1]-drag.p[1])/cv.height);draw()};
-cv.onpointerup=cv.onpointercancel=()=>{if(drag){drag=null;draw()}};
+cv.onpointerdown=e=>{const p=pt(e),k=hit(p);if(!k)return;cv.setPointerCapture(e.pointerId);const q=m();drag={k,p,x:q[k+'x'],y:q[k+'y'],mv:false,sx:e.clientX,sy:e.clientY}};
+cv.onpointermove=e=>{const p=pt(e);if(!drag){cv.style.cursor=hit(p)?'move':'default';return}if(!drag.mv){if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<5)return;drag.mv=true}const q=m(),s=v=>Math.abs(v)<.012?0:Math.max(-.9,Math.min(.9,v));q[drag.k+'x']=s(drag.x+(p[0]-drag.p[0])/cv.width);q[drag.k+'y']=s(drag.y+(p[1]-drag.p[1])/cv.height);draw()};
+cv.onpointerup=cv.onpointercancel=e=>{if(!drag)return;const d=drag;drag=null;draw();/* 沒有移動＝點一下，直接打開對應的設定 */if(!d.mv&&e.type==='pointerup')setTab(d.k==='t'?'text':'pick')};
 
 /* 出題 */
 const LV=[[1,9],[1,2],[3,4],[5,6],[7,9]];
 const suited=h=>{const v=$('su').value,ss=[...new Set(h.filter(t=>t<27).map(t=>t/9|0))];if(ss.length>1&&v!=='r')return h.slice();const p=v==='r'?shuf([0,1,2]):[0,1,2].map(i=>(i+ +v-ss[0]+3)%3);return h.map(t=>t>26?t:p[t/9|0]*9+t%9)};
-function setHand(h){S.hand=order(h);S.auto=S.auto||'tile';for(const k in S.m)Object.assign(S.m[k],{hx:0,hy:0,tx:0,ty:0});if(S.tab!=='opt')S.tgt=-1;handed()}
+function setHand(h){S.hand=order(h);S.auto=S.auto||'tile';for(const k in S.m)Object.assign(S.m[k],{hx:0,hy:0,tx:0,ty:0});const f=S.hand.find(t=>t<27);if(f!==undefined)suit([2,0,1][f/9|0]);handed()}
 let last=-1;
 $('bAuto').onclick=()=>{const [a,b]=LV[$('lv').value],l=BANK.map((q,i)=>i).filter(i=>i!==last&&BANK[i].w.length>=a&&BANK[i].w.length<=b);last=l[rnd(l.length)];setHand(suited(BANK[last].h));toast(`已換一題，聽 ${WT.length} 洞`)};
 function invent(a,b){
@@ -692,14 +794,14 @@ let bf='0';seg('bf',[['0','全部'],['1','1–2 洞'],['2','3–4 洞'],['3','5�
 function bank(){const el=$('bl');el.textContent='';const l=BANK.filter(b=>bf==='U'?b.s==='U':b.w.length>=LV[+bf][0]&&b.w.length<=LV[+bf][1]);$('bc').textContent=`共 ${l.length} 題，點一題就會放到手牌`;
  l.forEach(b=>{const e=document.createElement('button');e.className='q';const n=document.createElement('strong');n.textContent=b.w.length+' 洞';const c=document.createElement('canvas');c.width=16*46+8;c.height=46*DIM[S.shape][1]/DIM[S.shape][0]+8;const x=c.getContext('2d');b.h.forEach((t,i)=>drawTile(x,t,4+i*46,3,45,S));const s=document.createElement('small');s.textContent=`聽 ${tnames(b.w)}　｜　${SRC[b.s]}${b.ext?'（補足 16 張）':''}`;e.append(n,c,s);e.onclick=()=>{$('dlg').close();setHand(b.h)};el.append(e)})}
 $('bBank').onclick=()=>{bank();$('dlg').showModal()};$('bX').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
-$('bSort').onclick=()=>{S.hand=order(S.hand);handed()};$('bClr').onclick=()=>{S.hand=[];S.tgt=-1;if(S.tab==='opt')S.tab='full';ui()};
+$('bSort').onclick=()=>{S.hand=order(S.hand);handed()};$('bClr').onclick=()=>{if(isO()){S.opts[S.cur]={t:[],x:''};S.auto='';opted()}else{S.hand=[];handed()}};
 
 /* 復原與記憶 */
 const H=[];let lastS='',ct=0;const J=()=>JSON.stringify(S);
 const core=s=>{const o=JSON.parse(s);delete o.tab;delete o.cur;delete o.tgt;return JSON.stringify(o)};
 function ck(){clearTimeout(ct);ct=setTimeout(point,300)}
 function point(){if(drag)return ck();const s=J();if(s!==lastS){if(lastS&&core(s)!==core(lastS)){H.push(lastS);if(H.length>60)H.shift()}lastS=s;try{localStorage.setItem(KEY,s)}catch(e){}}$('bUndo').disabled=!H.length}
-function undo(){clearTimeout(ct);point();const s=H.pop();if(!s)return;const {tab,cur,tgt}=S;S=JSON.parse(s);Object.assign(S,{tab,cur,tgt});lastS=J();ui(true);clearTimeout(ct);$('bUndo').disabled=!H.length}
+function undo(){clearTimeout(ct);point();const s=H.pop();if(!s)return;const {tab,cur}=S;S=JSON.parse(s);Object.assign(S,{tab,cur});lastS=J();ui(true);clearTimeout(ct);$('bUndo').disabled=!H.length}
 $('bUndo').onclick=undo;
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!/^(TEXTAREA|INPUT)$/.test(e.target.tagName)){e.preventDefault();undo()}});
 
@@ -710,10 +812,34 @@ const tileFonts=()=>{if(document.fonts)for(const k in TF)if(TF[k][1]&&k!=='up')d
 /* 匯出 */
 const need=()=>{const l=[];if(S.hand.length)l.push(['q',0,'手牌圖'],['full',0,'題目圖']);if(WT.length)l.push(['ans',0,'解答圖_聽'+tnames(WT)]);S.opts.forEach((o,i)=>{if(o.t.length||o.x.trim())l.push(['opt',i,`選項${i+1}_${o.t.length?tnames(o.t):o.x}${right(o)?'(正解)':''}`])});return l};
 async function blobOf(k,i,n){const c=document.createElement('canvas'),q=S.m[k];[c.width,c.height]=dimsOf(k);const png=S.fmt==='png'||q.bg==='none';render(c,k,i,false);const b=await new Promise(r=>c.toBlob(r,png?'image/png':'image/jpeg',.93));return{b,name:n.replace(/[\\/:*?"<>|\r\n]+/g,' ').trim()+(png?'.png':'.jpg')}}
-$('bSave').onclick=async()=>{const f=need().find(a=>a[0]===S.tab&&(a[0]!=='opt'||a[1]===S.cur));if(!f){toast(S.tab==='ans'?'這副牌還沒有聽牌，沒有解答可以下載':'這張還沒有內容');return}const r=await blobOf(...f);saveFile(r.name,r.b)};
-$('bZip').onclick=async()=>{const l=need();if(!l.length){toast('還沒有可以下載的圖片');return}const fs=[];for(const a of l){const r=await blobOf(...a);fs.push({name:r.name,data:new Uint8Array(await r.b.arrayBuffer())})}const d=new Date(),p=n=>String(n).padStart(2,'0');saveFile(`麻將題目_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.zip`,zip(fs))};
+const curF=()=>need().find(a=>a[0]===S.tab&&(a[0]!=='opt'||a[1]===S.cur));
+$('bSave').onclick=async()=>{menu(false);const f=curF();if(!f){toast(S.tab==='ans'?'這副牌還沒有聽牌，沒有解答可以下載':'這張還沒有內容');return}const r=await blobOf(...f);saveFile(r.name,r.b)};
+$('bZip').onclick=async()=>{menu(false);const l=need();if(!l.length){toast('還沒有可以下載的圖片');return}const fs=[];for(const a of l){const r=await blobOf(...a);fs.push({name:r.name,data:new Uint8Array(await r.b.arrayBuffer())})}const d=new Date(),p=n=>String(n).padStart(2,'0');saveFile(`麻將題目_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.zip`,zip(fs))};
+
+/* share: files are made when the box opens, so the tap can open the phone's share sheet at once */
+let shF=null,shRun=0;
+const canSh=f=>{try{return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:f}))}catch(e){return false}};
+async function prepShare(){
+  const run=++shRun;shF=null;['sOne','sAll','sCopy'].forEach(i=>$(i).disabled=true);$('sNote').textContent='圖片準備中…';
+  /* 轉傳的檔名不標出正解 */
+  const l=need(),c=curF(),all=[];let one=null;for(const a of l){const q=await blobOf(a[0],a[1],a[2].replace('(正解)','')),f=new File([q.b],q.name,{type:q.b.type});all.push(f);if(c&&a[0]===c[0]&&a[1]===c[1])one=f}
+  if(run!==shRun)return;
+  shF={one:one?[one]:[],all};
+  const ok=all.length>0&&canSh([all[0]]);
+  $('sOne').hidden=$('sAll').hidden=all.length>0&&!ok;$('sOne').disabled=!one;$('sCopy').disabled=!one;$('sAll').disabled=!(ok&&canSh(all));
+  $('sAll').textContent=`轉傳全部 ${all.length} 張`;
+  $('sNote').textContent=!one?'這張還沒有內容':ok?'轉傳會打開手機或電腦的分享選單，可選 LINE、訊息或最近的聊天室':'這裡不能直接轉傳，請按「複製圖片」，再到 LINE 或其他聊天室貼上';
+}
+async function shareF(k){const f=shF&&shF[k];if(!f||!f.length)return;
+  try{await navigator.share({files:f});menu(false)}catch(e){if(e&&e.name!=='AbortError')toast('沒辦法打開分享選單，請改用複製圖片或下載')}}
+$('sOne').onclick=()=>shareF('one');$('sAll').onclick=()=>shareF('all');
+$('sCopy').onclick=async()=>{
+  const c=document.createElement('canvas');[c.width,c.height]=dimsOf(S.tab);render(c,S.tab,S.cur,false);
+  try{await navigator.clipboard.write([new ClipboardItem({'image/png':new Promise((r,j)=>c.toBlob(b=>b?r(b):j(),'image/png'))})]);menu(false);toast('已複製圖片，到聊天室貼上就可以')}
+  catch(e){toast('這裡不允許複製圖片，請改用下載')}};
 
 function ui(all){if(all){skin()}drawHand();drawPal();drawOpt();drawBg();sync();draw()}
+setTab('pick');suit(2);
 function start(d){try{const s=d&&d.s||JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.up)upUrl=d.up;load(s)}catch(e){}
  WT=W16();if(!S.opts.some(o=>o.t.length||o.x)&&WT.length&&S.auto)autoOpt(S.auto);
  ui(true);fontLoad();tileFonts();if(upUrl)setUp(upUrl,()=>{if(d&&d.s)for(const k in S.m)if((d.s.m[k]||{}).bg==='img')S.m[k].bg='img';ui()})}
