@@ -666,7 +666,7 @@ $('bZip').onclick=async()=>{menu(false);
 let shF=null,shRun=0;
 const canSh=f=>{try{return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:f}))}catch(e){return false}};
 async function prepShare(){
-  const run=++shRun;shF=null;['sOne','sAll','sCopy'].forEach(i=>$(i).disabled=true);$('sNote').textContent='圖片準備中…';
+  const run=++shRun;shF=null;['sOne','sAll','sCopy'].forEach(i=>$(i).disabled=true);$('sNote').hidden=true;
   const mkF=async i=>{const {blob,ext}=await blobOf(i);return new File([blob],fname(i,ext),{type:blob.type})};
   const idx=items.map((_,i)=>i).filter(ready),all=[];for(const i of idx)all.push(await mkF(i));
   if(run!==shRun)return;
@@ -674,7 +674,7 @@ async function prepShare(){
   const ok=all.length>0&&canSh([all[0]]);
   $('sOne').hidden=$('sAll').hidden=all.length>0&&!ok;$('sOne').disabled=!one;$('sCopy').disabled=!one;$('sAll').disabled=!(ok&&canSh(all));
   $('sAll').textContent=`轉傳全部 ${all.length} 張`;
-  $('sNote').textContent=!one?'這格還沒有圖片或文字':ok?'轉傳會打開手機或電腦的分享選單，可選 LINE、訊息或最近的聊天室':'這裡不能直接轉傳，請按「複製圖片」，再到 LINE 或其他聊天室貼上';
+  $('sNote').hidden=!!one;$('sNote').textContent=one?'':'這格還沒有圖片或文字';
 }
 async function shareF(k){const f=shF&&shF[k];if(!f||!f.length)return;
   try{await navigator.share({files:f});menu(false)}catch(e){if(e&&e.name!=='AbortError')toast('沒辦法打開分享選單，請改用複製圖片或下載')}}
