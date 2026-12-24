@@ -141,7 +141,7 @@ body[data-tab=text] [data-tab=text],body[data-tab=tpl] [data-tab=tpl],body[data-
   body{height:var(--vh,100dvh);--sheet:252px}
   .top{padding:6px 12px;gap:8px}.top svg{width:24px;height:24px}.top h1{font-size:17px}.top>div>p:not(.note){display:none}
   button.m{display:inline-flex!important;align-items:center;justify-content:center}p.m{display:block!important}.menu .cr{font-size:10.5px;white-space:nowrap;text-align:center;letter-spacing:-.01em}
-  .hb.m{width:38px;padding:0}.hb{min-height:36px}
+  .hb.m{width:36px;padding:0}.hb{min-height:36px}.acts{gap:6px}.hb.sv{padding:0 11px 0 8px;font-size:14px;gap:3px}.top .hb svg{width:17px;height:17px}
   .site-foot,.hint,.ov{display:none!important}
   .app{display:flex;flex-direction:column;gap:0;padding:0;min-height:0}
   .card{border-radius:0;box-shadow:none}
@@ -165,7 +165,7 @@ body[data-tab=text] [data-tab=text],body[data-tab=tpl] [data-tab=tpl],body[data-
   body.kb .tabs,body.kb .slots,body.kb .txopt{display:none!important}
   body.kb{--sheet:auto}
 }
-@media(max-width:385px){.slots{gap:4px;padding:0 8px 8px}.slot{gap:4px;padding-right:2px}.slot .ph{width:24px;height:24px}.add{min-width:32px}}
+@media(max-width:385px){.top{gap:6px;padding:6px 8px}.top h1{font-size:15px}.slots{gap:4px;padding:0 8px 8px}.slot{gap:4px;padding-right:2px}.slot .ph{width:24px;height:24px}.add{min-width:32px}}
 @media(max-width:900px) and (max-height:500px) and (orientation:landscape){
   .app{display:grid;grid-template:"stage sheet" minmax(0,1fr) "tabs tabs" auto/minmax(0,1.150fr) minmax(0,1fr)}body[data-tab=""] .app{grid-template-columns:minmax(0,1fr) 0}.panel{height:auto;border-top:0;border-left:1px solid var(--line)}
   .tabs button{min-height:38px;flex-direction:row;gap:5px}
@@ -179,7 +179,12 @@ body[data-tab=text] [data-tab=text],body[data-tab=tpl] [data-tab=tpl],body[data-
 <div><h1>選項圖片製作</h1><p>上傳圖片、挑版型、打上文字，做好 Kahoot 的選項圖</p></div>
 <div class="acts">
   <button class="hb m" id="bUndo2" aria-label="復原" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
-  <button class="hb sv" id="bMenu" aria-haspopup="true" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>儲存</button>
+  <button class="hb sv" id="bShare" aria-haspopup="true" aria-expanded="false" aria-controls="shareM"><svg viewBox="0 0 24 24"><path d="M12 15V3.500M7.500 7.500 12 3l4.500 4.500M7 11H5v10h14V11h-2"/></svg>分享</button>
+  <button class="hb sv" id="bMenu" aria-haspopup="true" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>下載</button>
+  <div class="menu" id="shareM" hidden>
+    <button class="pri" id="sOne">轉傳這張</button><button id="sAll">轉傳全部</button><button id="sCopy">複製圖片</button>
+    <p class="note" id="sNote"></p>
+  </div>
   <div class="menu" id="menu" hidden>
     <span class="lbl">檔案格式</span><div class="seg" id="fmt"></div>
     <button class="pri" id="bSave">下載這張</button><button id="bZip">全部打包 ZIP</button>
@@ -351,9 +356,10 @@ mq.addEventListener('change',()=>{if(!tab)setTab('edit')});
 /* keep the layout inside the area above the on-screen keyboard */
 if(window.visualViewport){const vv=visualViewport,f=()=>{const ae=document.activeElement,kb=mq.matches&&ae&&ae.id==='txt'&&vv.scale<1.05&&innerHeight-vv.height>120;document.body.classList.toggle('kb',!!kb);if(kb){document.body.style.setProperty('--vh',vv.height+'px');scrollTo(0,0)}else document.body.style.removeProperty('--vh')};vv.addEventListener('resize',f);$('txt').addEventListener('blur',()=>setTimeout(f,50))}
 /* save menu */
-const menu=o=>{$('menu').hidden=!o;$('bMenu').setAttribute('aria-expanded',o)};
+const menu=(o,id='menu')=>{[['menu','bMenu'],['shareM','bShare']].forEach(([m,b])=>{const v=!!o&&m===id;$(m).hidden=!v;$(b).setAttribute('aria-expanded',v)})};
 $('bMenu').onclick=()=>menu($('menu').hidden);
-document.addEventListener('pointerdown',e=>{if(!$('menu').hidden&&!e.target.closest('.acts'))menu(false)});
+$('bShare').onclick=()=>{const o=$('shareM').hidden;menu(o,'shareM');if(o)prepShare()};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.acts'))menu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
 
 /* rotation: 100% zoom always covers the frame at any angle */
@@ -655,6 +661,28 @@ $('bZip').onclick=async()=>{menu(false);
   const d=new Date(),p=n=>String(n).padStart(2,'0');
   saveFile(`選項圖片_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.zip`,zip(fs));
 };
+
+/* share: files are made when the box opens, so the tap can open the phone's share sheet at once */
+let shF=null,shRun=0;
+const canSh=f=>{try{return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:f}))}catch(e){return false}};
+async function prepShare(){
+  const run=++shRun;shF=null;['sOne','sAll','sCopy'].forEach(i=>$(i).disabled=true);$('sNote').textContent='圖片準備中…';
+  const mkF=async i=>{const {blob,ext}=await blobOf(i);return new File([blob],fname(i,ext),{type:blob.type})};
+  const idx=items.map((_,i)=>i).filter(ready),all=[];for(const i of idx)all.push(await mkF(i));
+  if(run!==shRun)return;
+  const one=all[idx.indexOf(cur)];shF={one:one?[one]:[],all};
+  const ok=all.length>0&&canSh([all[0]]);
+  $('sOne').hidden=$('sAll').hidden=all.length>0&&!ok;$('sOne').disabled=!one;$('sCopy').disabled=!one;$('sAll').disabled=!(ok&&canSh(all));
+  $('sAll').textContent=`轉傳全部 ${all.length} 張`;
+  $('sNote').textContent=!one?'這格還沒有圖片或文字':ok?'轉傳會打開手機或電腦的分享選單，可選 LINE、訊息或最近的聊天室':'這裡不能直接轉傳，請按「複製圖片」，再到 LINE 或其他聊天室貼上';
+}
+async function shareF(k){const f=shF&&shF[k];if(!f||!f.length)return;
+  try{await navigator.share({files:f});menu(false)}catch(e){if(e&&e.name!=='AbortError')toast('沒辦法打開分享選單，請改用複製圖片或下載')}}
+$('sOne').onclick=()=>shareF('one');$('sAll').onclick=()=>shareF('all');
+$('sCopy').onclick=async()=>{
+  const [W,H]=dims(),it=items[cur],c=document.createElement('canvas');c.width=W;c.height=H;render(c,W,H,it,it.st,false);
+  try{await navigator.clipboard.write([new ClipboardItem({'image/png':new Promise((r,j)=>c.toBlob(b=>b?r(b):j(),'image/png'))})]);menu(false);toast('已複製圖片，到聊天室貼上就可以')}
+  catch(e){toast('這裡不允許複製圖片，請改用下載')}};
 
 let tmr=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tmr);tmr=setTimeout(()=>t.classList.remove('show'),2600)}
 
