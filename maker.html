@@ -97,7 +97,7 @@ body:not([data-tab=""]) .panel{display:flex}
   body{height:var(--vh,100dvh);--sheet:252px}
   .top{padding:6px 12px;gap:8px}.top svg{width:24px;height:24px}.top h1{font-size:17px}.top>div>p:not(.note){display:none}
   button.m{display:inline-flex!important;align-items:center;justify-content:center}p.m{display:block!important}.menu .cr{font-size:10.5px;white-space:nowrap;text-align:center;letter-spacing:-.01em}
-  .hb.m{width:38px;padding:0}.hb{min-height:36px}
+  .hb.ic{width:36px}.hb{min-height:36px}.acts{gap:6px}.hb.sv{padding:0 11px 0 8px;font-size:14px;gap:3px}.top .hb svg{width:17px;height:17px}
   .site-foot,.hint{display:none!important}
   .app{display:flex;flex-direction:column;gap:0;padding:0;min-height:0}
   .card{border-radius:0;box-shadow:none}
@@ -153,6 +153,7 @@ body[data-tab=text] section[data-tab=text],body[data-tab=edit] section[data-tab=
   .thumbs{flex-wrap:nowrap;overflow-x:auto;padding:2px;margin:8px 0 4px}.thumbs button{flex:none;width:46px;min-height:46px}
   .wide{margin-top:10px}.layer{margin-top:8px}
 }
+@media(max-width:385px){.top{gap:6px;padding:6px 8px}.top h1{font-size:15px}}
 @media(max-width:900px) and (max-height:500px) and (orientation:landscape){.tabs button{min-height:38px;flex-direction:row;gap:5px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -163,7 +164,12 @@ body[data-tab=text] section[data-tab=text],body[data-tab=edit] section[data-tab=
 <div><h1>題目圖片製作</h1><p>打上題目、放圖片、調整版面，做好 Kahoot 的題目圖</p></div>
 <div class="acts">
   <button class="hb ic" id="bUndo" aria-label="復原" title="復原（Ctrl+Z）" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+  <button class="hb sv" id="bShare" aria-haspopup="true" aria-expanded="false" aria-controls="shareM"><svg viewBox="0 0 24 24"><path d="M12 15V3.5M7.5 7.5 12 3l4.5 4.5M7 11H5v10h14V11h-2"/></svg>分享</button>
   <button class="hb sv" id="bMenu" aria-haspopup="true" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>下載</button>
+  <div class="menu" id="shareM" hidden>
+    <button class="pri" id="sOne">轉傳圖片</button><button id="sCopy">複製圖片</button>
+    <p class="note" id="sNote"></p>
+  </div>
   <div class="menu" id="menu" hidden>
     <span class="lbl">檔案格式</span><div class="seg" id="fmt"><button data-v="png">PNG</button><button data-v="jpg">JPG</button></div>
     <button class="pri" id="bSave">下載圖片</button>
@@ -405,9 +411,10 @@ const cvRO=new ResizeObserver(()=>draw(false));cvRO.observe($('cvWrap'));
 if(window.visualViewport){const vv=visualViewport,f=()=>{const kb=mq.matches&&['txt','txt2','no'].includes((document.activeElement||{}).id)&&vv.scale<1.05&&innerHeight-vv.height>120;document.body.classList.toggle('kb',kb);if(kb){document.body.style.setProperty('--vh',vv.height+'px');scrollTo(0,0)}else document.body.style.removeProperty('--vh')};vv.addEventListener('resize',f);for(const id of['txt','txt2','no'])$(id).addEventListener('blur',()=>setTimeout(f,50))}
 
 /* save menu */
-const menu=o=>{$('menu').hidden=!o;$('bMenu').setAttribute('aria-expanded',o)};
+const menu=(o,id='menu')=>{for(const [m,b]of[['menu','bMenu'],['shareM','bShare']]){const v=!!o&&m===id;$(m).hidden=!v;$(b).setAttribute('aria-expanded',v)}};
+$('bShare').onclick=()=>{const o=$('shareM').hidden;menu(o,'shareM');if(o)prepShare()};
 $('bMenu').onclick=()=>menu($('menu').hidden);
-document.addEventListener('pointerdown',e=>{if(!$('menu').hidden&&!e.target.closest('.acts'))menu(false)});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.acts'))menu(false)});
 
 /* controls */
 $('ratio').innerHTML=Object.entries(RAT).map(([r,[w,h]])=>{const k=Math.min(30/w,22/h);return`<button data-v="${r}"><span class="ri"><i style="width:${Math.round(w*k)}px;height:${Math.round(h*k)}px"></i></span>${r}</button>`}).join('');
@@ -518,12 +525,26 @@ document.addEventListener('keydown',e=>{
 /* download */
 const hasClaude=!!(window.claude&&typeof window.claude.use==='function');
 const dlP=hasClaude?Promise.resolve(window.claude.use('downloads')).catch(()=>null):Promise.resolve(null);
+const ready=()=>hasText()||S.imgs.length||(S.bg==='image'&&S.bgim);
+const toBlob=type=>new Promise((res,rej)=>{const [W,H]=dims(),c=document.createElement('canvas');c.width=W;c.height=H;paint(c.getContext('2d'),W,H,S,'out');c.toBlob(b=>b?res(b):rej(new Error('blob')),type,.92)});
+async function makeFile(){const png=fmt==='png'||S.bg==='transparent',nn=S.no.trim().replace(/[\\/:*?"<>|]/g,''),blob=await toBlob(png?'image/png':'image/jpeg');return{blob,name:'題目圖片'+(nn?'_'+nn:'')+(png?'.png':'.jpg')}}
+/* share: the file is made when the box opens, so the tap can open the share sheet at once */
+let shF=null,shRun=0;
+const canSh=f=>{try{return!!(navigator.share&&navigator.canShare&&navigator.canShare({files:f}))}catch(e){return false}};
+async function prepShare(){
+  const run=++shRun;shF=null;$('sOne').hidden=false;$('sOne').disabled=$('sCopy').disabled=true;
+  if(!ready()){$('sNote').textContent='還沒有文字或圖片';return}
+  $('sNote').textContent='圖片準備中…';let f;
+  try{const {blob,name}=await makeFile();f=new File([blob],name,{type:blob.type})}catch(e){if(run===shRun)$('sNote').textContent='圖片產生失敗，請再試一次';return}
+  if(run!==shRun)return;const ok=canSh([f]);shF=ok?[f]:null;$('sOne').hidden=!ok;$('sOne').disabled=!ok;$('sCopy').disabled=false;
+  $('sNote').textContent=ok?'轉傳會打開手機或電腦的分享選單，可選 LINE、訊息或最近的聊天室':'這裡不能直接轉傳，請按「複製圖片」，再到 LINE 或其他聊天室貼上';
+}
+$('sOne').onclick=async()=>{if(!shF)return;try{await navigator.share({files:shF});menu(false)}catch(e){if(e&&e.name!=='AbortError')toast('沒辦法打開分享選單，請改用複製圖片或下載')}};
+$('sCopy').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':toBlob('image/png')})]);menu(false);toast('已複製圖片，到聊天室貼上就可以')}catch(e){toast('這裡不允許複製圖片，請改用下載')}};
 $('bSave').onclick=async()=>{menu(false);
-  if(!hasText()&&!S.imgs.length&&!(S.bg==='image'&&S.bgim)){toast('還沒有文字或圖片');return}
-  const png=fmt==='png'||S.bg==='transparent';render(false);
-  const blob=await new Promise(r=>{cv.toBlob(r,png?'image/png':'image/jpeg',.92);render(true)});
-  if(!blob){toast('圖片產生失敗，請再試一次');return}
-  const nn=S.no.trim().replace(/[\\/:*?"<>|]/g,''),name='題目圖片'+(nn?'_'+nn:'')+(png?'.png':'.jpg'),dl=await dlP;
+  if(!ready()){toast('還沒有文字或圖片');return}
+  let blob,name;try{({blob,name}=await makeFile())}catch(e){toast('圖片產生失敗，請再試一次');return}
+  const dl=await dlP;
   if(dl){try{await dl.save({filename:name,data:blob});toast('已下載：'+name)}catch(err){toast(err&&err.code==='declined'?'已取消下載':'下載沒有成功，請在瀏覽器開啟此頁再試一次')}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 let tm=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tm);tm=setTimeout(()=>t.classList.remove('show'),2600)}
