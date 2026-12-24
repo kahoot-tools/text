@@ -110,7 +110,7 @@ body:not([data-tab=""]) .panel{display:flex}
   .tabs button{min-height:48px;gap:1px;font-size:12px}
   .toast{bottom:auto;top:56px;font-size:14px;width:max-content}
   /* keyboard open: keep just the preview and the text box */
-  body.kb .tabs,body.kb .txopt{display:none!important}
+  body.kb .tabs,body.kb .strip,body.kb .txopt{display:none!important}
   body.kb{--sheet:auto}
 }
 @media(max-width:900px) and (max-height:500px) and (orientation:landscape){
@@ -127,6 +127,25 @@ body:not([data-tab=""]) .panel{display:flex}
 body[data-tab=text] section[data-tab=text],body[data-tab=edit] section[data-tab=edit],body[data-tab=img] section[data-tab=img],body[data-tab=style] section[data-tab=style],body[data-tab=tpl] section[data-tab=tpl]{display:block}
 .in{padding:14px 16px}.panel h2.gap,[data-p]+[data-p]{margin-top:18px}
 .sub{display:none}
+.strip{display:flex;align-items:center;gap:6px;flex:none;margin-bottom:8px}
+.pgs{display:flex;gap:6px;overflow-x:auto;flex:0 1 auto;padding:2px;scrollbar-width:thin}
+.pgs button{flex:none;min-height:0;padding:2px;border-width:2px;border-radius:9px;display:grid;justify-items:center;gap:1px;font-size:12px;line-height:1.3;color:var(--mute);font-variant-numeric:tabular-nums}
+.pgs canvas{display:block;height:46px;width:auto;border-radius:5px;background:repeating-conic-gradient(#fff 0 25%,#e3e3e6 0 50%) 0 0/8px 8px}
+.pgs .on{border-color:var(--acc);background:var(--soft);color:var(--acc);font-weight:700}.pgs .bad{border-color:#e21b3c;color:#e21b3c}
+.strip>button{flex:none}.nv{width:36px;padding:0;display:grid;place-items:center}.nv svg,.imp svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.addp{width:42px;min-height:46px;padding:0;border:2px dashed var(--line);background:none;color:var(--mute);font-size:21px}
+.imp{margin-left:auto;display:flex;align-items:center;gap:5px;background:var(--soft);border-color:var(--acc);color:var(--acc);font-weight:700}
+.jall{background:var(--soft);border-color:var(--acc);color:var(--acc);font-weight:700}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.g4 button{padding:0 2px;font-size:14px}
+.scope{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;color:var(--mute)}.scope .seg{flex:1}
+.dim{position:fixed;inset:0;z-index:30;background:rgba(20,8,45,.55);display:grid;place-items:center;padding:20px}
+.dlg{background:var(--card);border-radius:18px;width:100%;max-width:680px;max-height:100%;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(20,5,50,.45)}
+.dlg header,.dlg .ft{flex:none;padding:12px 16px;display:flex;align-items:center;gap:10px}.dlg header{border-bottom:1px solid var(--line)}.dlg .ft{border-top:1px solid var(--line);flex-wrap:wrap}
+.dlg header b{flex:1;font-size:17px}.dlg .bd{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px}
+.dz{width:100%;min-height:120px;border:2px dashed var(--acc);border-radius:14px;background:var(--soft);color:var(--acc);font-weight:700;font-size:17px;white-space:normal;display:grid;place-content:center;gap:4px;justify-items:center}.dz small{font-weight:400;font-size:13px;color:var(--mute)}
+.dlg textarea{height:130px;font-size:16px;resize:vertical}
+.ql{display:grid;gap:6px}.ql label{display:grid;grid-template-columns:auto 2.2em minmax(0,1fr);gap:8px;align-items:start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}.ql input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--acc)}.ql i{font-style:normal;color:var(--acc);font-weight:700;text-align:center}.ql p{margin:0;white-space:pre-line;overflow-wrap:anywhere}.ql p+p{color:var(--mute);font-size:13.5px}.ql label:has(input:not(:checked)){opacity:.5}
+.ck{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:14px}.ck input{width:18px;height:18px;accent-color:var(--acc)}
 .tpl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .tpl button{min-height:0;padding:4px;display:flex;flex-direction:column;gap:3px;align-items:center;font-size:12px;border-width:2px;line-height:1.3}
 .tpl canvas{width:100%;height:auto;border-radius:3px;background:repeating-conic-gradient(#fff 0 25%,#e3e3e6 0 50%) 0 0/8px 8px}
@@ -146,6 +165,8 @@ body[data-tab=text] section[data-tab=text],body[data-tab=edit] section[data-tab=
 @media(max-width:900px){
   body:not(.kb){--sheet:272px}.pt{display:none!important}[data-p]{margin:0!important}[data-p].off{display:none}
   .in{padding:10px 12px}.stage{padding:0}
+  .strip{margin:0;padding:6px 8px;background:var(--card);border-bottom:1px solid var(--line);gap:5px}.pgs canvas{height:34px}.pgs{scrollbar-width:none}.nv{width:30px}.addp{width:34px;min-height:38px}.imp{padding:0 8px;font-size:14px;gap:3px}.imp span{display:none}.nv{width:26px;border:0}
+  .dim{padding:0}.dlg{border-radius:0;max-width:none;height:100%}.dlg .ft{padding-bottom:max(12px,env(safe-area-inset-bottom))}
   .tabs{border-radius:0;box-shadow:none;border-bottom:0;border-top:1px solid var(--line);padding:3px 4px max(3px,env(safe-area-inset-bottom))}
   .sub{display:flex;gap:4px;position:sticky;top:0;z-index:2;background:var(--card);padding:6px 12px 0;border-bottom:1px solid var(--line)}
   .sub button{border:0;border-radius:0;background:none;padding:0 12px;min-height:38px;color:var(--mute)}.sub .on{color:var(--acc);font-weight:700;box-shadow:inset 0 -3px var(--acc)}
@@ -167,12 +188,12 @@ body[data-tab=text] section[data-tab=text],body[data-tab=edit] section[data-tab=
   <button class="hb sv" id="bShare" aria-haspopup="true" aria-expanded="false" aria-controls="shareM"><svg viewBox="0 0 24 24"><path d="M12 15V3.5M7.5 7.5 12 3l4.5 4.5M7 11H5v10h14V11h-2"/></svg>分享</button>
   <button class="hb sv" id="bMenu" aria-haspopup="true" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>下載</button>
   <div class="menu" id="shareM" hidden>
-    <button class="pri" id="sOne">轉傳圖片</button><button id="sCopy">複製圖片</button>
+    <button class="pri" id="sOne">轉傳這頁</button><button id="sAll">轉傳全部</button><button id="sCopy">複製圖片</button>
     <p class="note" id="sNote"></p>
   </div>
   <div class="menu" id="menu" hidden>
     <span class="lbl">檔案格式</span><div class="seg" id="fmt"><button data-v="png">PNG</button><button data-v="jpg">JPG</button></div>
-    <button class="pri" id="bSave">下載圖片</button>
+    <button class="pri" id="bSave">下載這頁</button><button id="bZip">全部打包 ZIP</button>
     <p class="note" id="note"></p>
     <p class="note m cr">© 2026 skyeva. All rights reserved.</p>
   </div>
@@ -181,9 +202,16 @@ body[data-tab=text] section[data-tab=text],body[data-tab=edit] section[data-tab=
 
 <main class="app">
 <section class="card stage">
+  <div class="strip">
+    <button class="nv" id="pPrev" aria-label="上一頁" title="上一頁"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+    <div class="pgs" id="pgs" aria-label="所有頁面"></div>
+    <button class="nv" id="pNext" aria-label="下一頁" title="下一頁"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+    <button class="addp" id="pAdd" aria-label="新增一頁" title="新增一頁">＋</button>
+    <button class="imp" id="bImp"><svg viewBox="0 0 24 24"><path d="M14 3H6v18h12V7zM14 3v4h4M12 18v-7M9 14l3-3 3 3"/></svg>匯入<span>題庫</span></button>
+  </div>
   <div class="cv" id="cvWrap"><canvas id="cv" width="1800" height="1200" aria-label="圖片預覽"></canvas>
     <div class="warn" id="warn" role="status" hidden>文字超出畫布，下載後會被切掉</div></div>
-  <p class="hint">拖曳圖片移動位置，拉右下角的圓點放大縮小，想快速排版可到「版面」直接套用，按 Delete 可刪除選取的圖片。也可以把圖片檔直接拖進預覽框。</p>
+  <p class="hint">拖曳圖片移動位置，拉右下角的圓點放大縮小，有題庫可以按「匯入題庫」一次做好全部，按 Delete 可刪除選取的圖片。也可以把圖片檔直接拖進預覽框。</p>
 </section>
 
 <aside class="card panel" id="panel">
@@ -194,7 +222,10 @@ body[data-tab=text] section[data-tab=text],body[data-tab=edit] section[data-tab=
     <div class="seg" id="bg"><button data-v="transparent">透明</button><button data-v="color">顏色</button><button data-v="image">圖片</button></div>
     <div class="crow bgx" id="bgColorRow"><input type="color" id="bgcolor" aria-label="背景顏色"><div class="quick" data-for="bgcolor"></div></div>
     <div class="crow bgx" id="bgImgRow"><button id="bBg">選擇背景圖片</button><span class="fn" id="bgName">尚未選擇</span></div>
-    <button id="bClear" class="wide">清空文字和圖片</button>
+    <h2 class="gap">這一頁<small id="pgInfo"></small></h2>
+    <div class="g4"><button id="pL">往前移</button><button id="pR">往後移</button><button id="pDup">複製</button><button id="pDel">刪除</button></div>
+    <button id="bClear" class="wide">清空這頁的文字和圖片</button>
+    <button class="wide jall">把這頁的背景和樣式套用到全部</button>
   </div></section>
 
   <section data-tab="img"><div class="in">
@@ -220,6 +251,7 @@ body[data-tab=text] section[data-tab=text],body[data-tab=edit] section[data-tab=
         <div class="seg tg"><button id="bold" aria-pressed="false">粗體</button><button id="wrap" aria-pressed="true">自動換行</button></div>
         <p class="note" id="shr" hidden>文字較多，已自動縮小放進版面</p></div>
     </div>
+    <button class="wide jall txopt">把這頁的樣式套用到全部</button>
   </div></section>
 
   <section data-tab="style">
@@ -237,11 +269,13 @@ body[data-tab=text] section[data-tab=text],body[data-tab=edit] section[data-tab=
       <label class="rng">翻譯大小<input type="range" id="r2" min="0.4" max="1.2" step="0.05"><output id="o_r2"></output></label>
       <label class="rng">行距<input type="range" id="lh" min="1" max="2.5" step="0.05"><output id="o_lh"></output></label>
       <label class="rng">邊距<input type="range" id="pad" min="0" max="300" step="5"><output id="o_pad"></output></label></div>
+    <button class="wide jall">把這頁的樣式套用到全部</button>
     </div>
   </section>
 
   <section data-tab="tpl"><div class="in">
     <h2>選一個版面直接套用<small>文字和圖片會保留</small></h2>
+    <div class="scope" id="scopeR"><span>套用到</span><div class="seg" id="scope"><button data-v="all">全部頁面</button><button data-v="one">只有這頁</button></div></div>
     <div class="tpl" id="tpl"></div>
   </div></section>
 </aside>
@@ -257,8 +291,22 @@ body[data-tab=text] section[data-tab=text],body[data-tab=edit] section[data-tab=
 <input type="file" id="fI" accept="image/*" multiple hidden>
 <input type="file" id="fB" accept="image/*" hidden>
 <input type="file" id="fF" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" multiple hidden>
+<input type="file" id="fQ" accept=".xlsx,.xlsm,.docx,.pdf,.csv,.tsv,.txt,.md" hidden>
+<div class="dim" id="dim" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dT">
+  <header><b id="dT">匯入題庫</b><button id="dX">關閉</button></header>
+  <div class="bd" id="d1">
+    <button class="dz" id="dPick"><span id="dMsg">選擇題庫檔案</span><small>Excel、Word、PDF、CSV、純文字，也可以拖進來</small></button>
+    <span class="lbl">或直接貼上題目</span>
+    <textarea id="dTxt" aria-label="貼上題目" placeholder="1. 越南的首都是哪個城市？&#10;Thủ đô của Việt Nam là thành phố nào?&#10;2. 下一題…"></textarea>
+    <button class="wide" id="dRead">讀取貼上的文字</button>
+    <p class="note" style="margin-top:10px">只會取出題目和翻譯，選項和答案會略過。檔案只在瀏覽器裡讀取，不會上傳。</p>
+  </div>
+  <div class="bd" id="d2" hidden><div class="ql" id="ql"></div></div>
+  <div class="ft" id="d3" hidden><label class="ck"><input type="checkbox" id="dNo" checked>顯示題號</label><label class="ck" id="dAddL"><input type="checkbox" id="dAdd">接在現有頁面後面</label><button id="dBack" style="margin-left:auto">重選檔案</button><button class="pri" id="dGo"></button></div>
+</div></div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="quiz-import.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -301,6 +349,8 @@ const TPL={
 };
 /* everything the picture depends on lives here, so undo is a copy of it */
 let S={...TPL.free.d,tpl:'free',no:'',text:'',text2:'',ratio:'3:2',bgim:null,bgname:'',font:0,imgs:[]};
+/* every page is one such state; S is always the page on screen */
+let PG=[S],cur=0,scope='all';
 let sel=-1,fmt='png',drag=null,tab='text';
 const dims=()=>RAT[S.ratio];
 const fontOf=(s,sz,main)=>`${s.bold?(main&&s.tpl!=='free'?900:700):400} ${sz}px "${FONTS[s.font][0]}",${FB}`;
@@ -325,6 +375,8 @@ function wrapTo(c,tk,maxW){
 /* even out line lengths without adding lines */
 function lines(c,txt,maxW,wrap,even){return txt.trim().split(/\r\n|\r|\n/).flatMap(p=>{
   if(!wrap)return[p];const tk=toks(p),L=wrapTo(c,tk,maxW);if(!even||L.length<2)return L;
+  /* two lines: a break after a comma reads best when both halves fit */
+  if(L.length===2){let bi=-1,bd=1e9;const w=a=>c.measureText(a.join('').trim()).width;tk.forEach((t,i)=>{if(i<tk.length-1&&/[，、；：]$/.test(t)){const a=w(tk.slice(0,i+1)),b=w(tk.slice(i+1));if(a<=maxW&&b<=maxW&&Math.min(a,b)>.4*Math.max(a,b)&&Math.abs(a-b)<bd){bd=Math.abs(a-b);bi=i}}});if(bi>=0)return[tk.slice(0,bi+1).join('').trimEnd(),tk.slice(bi+1).join('').trim()]}
   let lo=Math.max(...tk.map(t=>c.measureText(t).width)),hi=maxW,best=L;if(lo>=hi)return L;
   for(let i=0;i<7;i++){const m=(lo+hi)/2,t=wrapTo(c,tk,m);if(t.length<=L.length){best=t;hi=m}else lo=m}return best})}
 const lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
@@ -389,15 +441,51 @@ function thumbs(){if(tab!=='tpl')return;const [W,H]=dims(),key=S.ratio+S.font;if
 const hpos=o=>{const m=13*px();return[Math.max(m,Math.min(cv.width-m,o.x+o.w)),Math.max(m,Math.min(cv.height-m,o.y+o.h))]};
 let raf=0;
 function draw(save=true){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render(true);thumbs()});if(save)schedCk()}
-function fontLoad(){if(document.fonts&&document.fonts.load)Promise.all([[1,S.text+S.no],[0,S.text2]].map(([m,t])=>document.fonts.load(fontOf(S,64,m),t||'題目文字'))).then(()=>draw(false),()=>{})}
+function fontLoad(){if(document.fonts&&document.fonts.load)Promise.all(fonts4(S)).then(()=>draw(false),()=>{})}
+const fonts4=p=>[[1,p.text],[0,p.text2]].map(([m,t])=>document.fonts.load(fontOf(p,64,m),t||'題目文字')).concat(document.fonts.load('900 64px "Noto Sans TC"',p.no||'1'));
+const fontAll=()=>document.fonts&&document.fonts.load?Promise.race([Promise.allSettled(PG.flatMap(fonts4)),new Promise(r=>setTimeout(r,8000))]).then(()=>{fontV++;draw(false);strip()}):Promise.resolve();
 
-/* undo */
-const snap=()=>({...S,imgs:S.imgs.map(o=>({...o}))});
+/* undo: a copy of all pages, reusing the copies of pages that did not change */
+const copy=p=>({...p,imgs:p.imgs.map(o=>({...o}))});
 const keyOf=s=>JSON.stringify({...s,bgim:s.bgim?s.bgim.src:0,imgs:s.imgs.map(o=>[o.id,o.slot,o.x,o.y,o.w,o.h])});
-const HIST=[];let last=snap(),lastK=keyOf(last),ckT=0;
+const shot=old=>{const m=new Map((old?old.k:[]).map((k,i)=>[k,old.p[i]])),k=PG.map(keyOf);return{cur,k,p:PG.map((p,i)=>m.get(k[i])||copy(p))}};
+const HIST=[];let last=shot(),ckT=0;
 function schedCk(){clearTimeout(ckT);ckT=setTimeout(checkpoint,350)}
-function checkpoint(){if(drag)return schedCk();clearTimeout(ckT);const s=snap(),k=keyOf(s);if(k!==lastK){HIST.push(last);if(HIST.length>60)HIST.shift();last=s;lastK=k}$('bUndo').disabled=!HIST.length}
-function undo(){checkpoint();const s=HIST.pop();if(!s)return;S={...s,imgs:s.imgs.map(o=>({...o}))};last=snap();lastK=keyOf(last);if(sel>=S.imgs.length)sel=-1;fill();sync();draw(false);$('bUndo').disabled=!HIST.length}
+function checkpoint(){if(drag)return schedCk();clearTimeout(ckT);const n=shot(last);if(n.k.length!==last.k.length||n.k.some((k,i)=>k!==last.k[i])){HIST.push(last);if(HIST.length>60)HIST.shift()}last=n;$('bUndo').disabled=!HIST.length;strip()}
+function undo(){checkpoint();const h=HIST.pop(),was=cur;if(!h)return;PG=h.p.map(copy);cur=Math.min(h.cur,PG.length-1);S=PG[cur];last=shot(h);if(cur!==was||sel>=S.imgs.length)sel=-1;show();$('bUndo').disabled=!HIST.length}
+
+/* pages */
+const show=()=>{fill();sync();draw(false);strip();fontLoad()};
+function go(i){if(i<0||i>=PG.length||i===cur)return;checkpoint();cur=last.cur=i;S=PG[i];sel=-1;show()}
+const onPage=(i,fn)=>{const k=S;S=PG[i];try{fn()}finally{S=k}};
+const pgName=(p,i)=>p.no.trim()||String(i+1);
+let stT=0;const TH=new WeakMap();
+/* page strip: only pages whose content changed are painted again */
+function strip(){clearTimeout(stT);stT=setTimeout(()=>{const el=$('pgs'),[W,H]=dims();
+  while(el.children.length>PG.length)el.lastChild.remove();
+  while(el.children.length<PG.length){const b=document.createElement('button');b.append(document.createElement('canvas'),document.createElement('span'));el.append(b)}
+  PG.forEach((p,i)=>{const b=el.children[i],c=b.firstChild,key=keyOf(p)+fontV;
+    if(TH.get(b)!==key){TH.set(b,key);const k=180/W;c.width=180;c.height=Math.round(H*k);const x=c.getContext('2d');x.setTransform(k,0,0,k,0,0);const r=paint(x,W,H,p,'th');b.classList.toggle('bad',r.over);b.title=r.over?'文字超出畫布':'';b.lastChild.textContent=pgName(p,i);b.setAttribute('aria-label','第 '+(i+1)+' 頁')}
+    b.classList.toggle('on',i===cur)});
+  const a=el.children[cur];if(a){const l=a.offsetLeft-el.offsetLeft;if(l<el.scrollLeft+40||l+a.offsetWidth>el.scrollLeft+el.clientWidth-40)el.scrollLeft=l-(el.clientWidth-a.offsetWidth)/2}
+  const n=PG.length,m=n>1;$('pPrev').hidden=$('pNext').hidden=!m;$('pPrev').disabled=cur<1;$('pNext').disabled=cur>=n-1;$('pL').disabled=cur<1;$('pR').disabled=cur>=n-1;$('pDel').disabled=!m;
+  $('pgInfo').textContent=`第 ${cur+1} 頁，共 ${n} 頁`;$('scopeR').hidden=$('bZip').hidden=!m;$('bZip').textContent=`全部 ${n} 頁打包 ZIP`;$('bSave').textContent=m?'下載這頁':'下載圖片';document.querySelectorAll('.jall').forEach(b=>b.hidden=!m)},60)}
+let fontV=0;
+const STYLE=['tpl','bg','bgcolor','bgim','bgname','panelc','color','color2','accent','align','size','r2','lh','pad','bold','wrap','imgTop','font'];
+const styleOf=p=>Object.fromEntries(STYLE.map(k=>[k,p[k]]));
+const MAXP=200,blank=()=>({...copy(S),...styleOf(S),text:'',text2:'',no:'',imgs:[]});
+function toAll(){checkpoint();const st=styleOf(S);PG.forEach((p,i)=>{if(i===cur)return;const t=p.tpl!==st.tpl;Object.assign(p,st);if(t)onPage(i,place)});checkpoint();fontAll();toast(`已套用到全部 ${PG.length} 頁`)}
+document.querySelectorAll('.jall').forEach(b=>b.onclick=toAll);
+$('pgs').onclick=e=>{const b=e.target.closest('button');if(b)go([...$('pgs').children].indexOf(b))};
+$('pPrev').onclick=()=>go(cur-1);$('pNext').onclick=()=>go(cur+1);
+const insert=p=>{if(PG.length>=MAXP){toast(`最多 ${MAXP} 頁`);return}checkpoint();PG.splice(cur+1,0,p);cur++;S=PG[cur];sel=-1;checkpoint();show()};
+$('pAdd').onclick=()=>{const p=blank(),n=parseInt(S.no,10);if(String(n)===S.no.trim()&&cur===PG.length-1)p.no=String(n+1);insert(p);setTab('text')};
+$('pDup').onclick=()=>insert(copy(S));
+$('pDel').onclick=()=>{if(PG.length<2)return;checkpoint();PG.splice(cur,1);cur=Math.min(cur,PG.length-1);S=PG[cur];sel=-1;checkpoint();show();toast('已刪除這頁，按復原可以救回來')};
+const move=d=>{const j=cur+d;if(j<0||j>=PG.length)return;checkpoint();PG.splice(j,0,...PG.splice(cur,1));cur=j;checkpoint();show()};
+$('pL').onclick=()=>move(-1);$('pR').onclick=()=>move(1);
+addEventListener('beforeunload',e=>{if(PG.length>1)e.preventDefault()});
+
 $('bUndo').onclick=undo;
 
 /* tabs: phones fold the sheet away when the active tab is tapped again */
@@ -420,12 +508,13 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.acts'))menu(f
 $('ratio').innerHTML=Object.entries(RAT).map(([r,[w,h]])=>{const k=Math.min(30/w,22/h);return`<button data-v="${r}"><span class="ri"><i style="width:${Math.round(w*k)}px;height:${Math.round(h*k)}px"></i></span>${r}</button>`}).join('');
 $('align').innerHTML=['t','m','b'].flatMap(v=>['l','c','r'].map(h=>`<button data-v="${v}${h}" aria-label="${{t:'上',m:'中',b:'下'}[v]}${{l:'左',c:'中',r:'右'}[h]}"></button>`)).join('');
 const seg=(id,set)=>{$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);sync();draw()}};
-seg('ratio',v=>{const [a,b]=dims();S.ratio=v;const [W,H]=dims();for(const o of S.imgs){o.x=(o.x+o.w/2)*W/a-o.w/2;o.y=(o.y+o.h/2)*H/b-o.h/2}place()});
+seg('ratio',v=>{const [a,b]=dims();PG.forEach(p=>p.ratio=v);const [W,H]=dims();PG.forEach((p,i)=>{for(const o of p.imgs){o.x=(o.x+o.w/2)*W/a-o.w/2;o.y=(o.y+o.h/2)*H/b-o.h/2}onPage(i,place)})});
+seg('scope',v=>{scope=v});
 /* layouts */
 $('tpl').innerHTML=Object.entries(TPL).map(([k,t])=>`<button data-k="${k}"><canvas width="240" height="160"></canvas>${t.n}</button>`).join('');
-$('tpl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,T=TPL[k],keep=T.panel&&S.bg==='image'&&S.bgim;checkpoint();Object.assign(S,BASE,T.d,{tpl:k});if(keep)S.bg='image';place();sel=-1;sync();fontLoad();draw()};
+$('tpl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,T=TPL[k];checkpoint();PG.forEach((p,i)=>{if(i!==cur&&scope!=='all')return;const keep=T.panel&&p.bg==='image'&&p.bgim;Object.assign(p,BASE,T.d,{tpl:k});if(keep)p.bg='image';onPage(i,place)});sel=-1;sync();draw();fontAll()};
 /* pictures sit in the layout's picture areas, whole and centred (filled when the layout is a full-bleed photo) */
-function toSlot(o){const T=TPL[S.tpl],r=(T.slots||[])[o.slot];if(!r)return;const [W,H]=dims(),[x,y,w,h]=box(0,W,H,r),k=Math[T.cover?'max':'min'](w/o.im.naturalWidth,h/o.im.naturalHeight);o.w=o.im.naturalWidth*k;o.h=o.im.naturalHeight*k;o.x=x+(w-o.w)/2;o.y=y+(h-o.h)/2}
+function toSlot(o){const T=TPL[S.tpl],r=(T.slots||[])[o.slot];if(!r)return;const [W,H]=RAT[S.ratio],[x,y,w,h]=box(0,W,H,r),k=Math[T.cover?'max':'min'](w/o.im.naturalWidth,h/o.im.naturalHeight);o.w=o.im.naturalWidth*k;o.h=o.im.naturalHeight*k;o.x=x+(w-o.w)/2;o.y=y+(h-o.h)/2}
 const freeSlot=()=>(TPL[S.tpl].slots||[]).findIndex((_,i)=>!S.imgs.some(o=>o.slot===i));
 function place(){const n=(TPL[S.tpl].slots||[]).length;for(const o of S.imgs)if(o.slot>=n)o.slot=-1;for(const o of S.imgs){if(o.slot<0)o.slot=freeSlot();toSlot(o)}}
 seg('bg',v=>{S.bg=v});seg('align',v=>{S.align=v});seg('imgTop',v=>{S.imgTop=v==='1'});seg('fmt',v=>{fmt=v});
@@ -449,7 +538,7 @@ $('fF').onchange=async e=>{const fs=[...e.target.files];e.target.value='';let ok
   if(ok){fontOpts();sync();draw();toast(bad?`已加入字體，${bad} 個檔案讀不出來`:'已加入字體並套用')}else if(fs.length)toast('這個字體檔讀不出來，請換 TTF、OTF 或 WOFF 檔')};
 
 function sync(){
-  for(const [id,v]of[['ratio',S.ratio],['bg',S.bg],['align',S.align],['imgTop',S.imgTop?'1':'0'],['fmt',fmt]])for(const b of $(id).children){const on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+  for(const [id,v]of[['ratio',S.ratio],['bg',S.bg],['align',S.align],['imgTop',S.imgTop?'1':'0'],['fmt',fmt],['scope',scope]])for(const b of $(id).children){const on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
   for(const b of $('font').children)b.classList.toggle('on',b.dataset.i===String(S.font));
   for(const k of['bold','wrap']){$(k).classList.toggle('on',S[k]);$(k).setAttribute('aria-pressed',S[k])}
   for(const k of['size','lh','pad','r2']){$(k).value=S[k];$('o_'+k).textContent=FM[k](S[k])}
@@ -468,7 +557,7 @@ function syncW(){const o=S.imgs[sel];$('o_iw').textContent=o?Math.round(o.w/cv.w
 const loadImg=f=>new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>res(im);im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u});
 let iid=0;
 async function addImgs(list){
-  const fs=[...list].filter(f=>/^image\//.test(f.type));if(!fs.length){toast('請選擇圖片檔');return}let bad=0;
+  const fs=[...list].filter(f=>/^image\//.test(f.type));if(!fs.length){toast('請選擇圖片檔');return}let bad=0;const S=PG[cur];
   for(const f of fs){try{const im=await loadImg(f),[W,H]=dims(),k=Math.min(W*.4/im.naturalWidth,H*.4/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k,n=S.imgs.length%6;
     const slot=freeSlot(),o={slot,id:++iid,im,name:f.name,x:(W-w)/2+n*W*.03,y:(H-h)/2+n*H*.03,w,h};S.imgs.push(o);if(slot>=0)toSlot(o);sel=S.imgs.length-1}catch(e){bad++}}
   if(bad)toast(`有 ${bad} 個檔案讀不出來，請換一張圖片`);
@@ -486,7 +575,7 @@ $('bClear').onclick=()=>{S.text=S.text2=S.no='';fill();S.imgs=[];sel=-1;sync();d
 const wrapEl=$('cvWrap');
 wrapEl.addEventListener('dragover',e=>{e.preventDefault();wrapEl.classList.add('drop')});
 wrapEl.addEventListener('dragleave',()=>wrapEl.classList.remove('drop'));
-wrapEl.addEventListener('drop',e=>{e.preventDefault();wrapEl.classList.remove('drop');addImgs(e.dataTransfer.files)});
+wrapEl.addEventListener('drop',e=>{e.preventDefault();wrapEl.classList.remove('drop');const f=e.dataTransfer.files;if(f.length&&![...f].some(x=>/^image\//.test(x.type))){openImp();readFile(f[0])}else addImgs(f)});
 
 /* canvas: drag to move, corner to resize, two fingers to pinch */
 const P=new Map();let tap='';
@@ -517,7 +606,9 @@ const up=e=>{if(!P.delete(e.pointerId))return;if(e.type!=='pointerup')tap='';dra
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('click',()=>{const t=tap;tap='';if(t==='img')setTab('img');else if(t==='slot')$('fI').click();else if(t==='text'){setTab('text');txt.focus()}});
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape')menu(false);
+  if(e.key==='Escape'){menu(false);closeImp()}
+  if(!$('dim').hidden)return;
+  if(!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);if(e.key==='ArrowRight'||e.key==='PageDown')go(cur+1)}
   const t=e.target,typing=t.tagName==='TEXTAREA'||t.type==='text';
   if((e.key==='Delete'||e.key==='Backspace')&&!typing&&t.tagName!=='INPUT'&&sel>=0){e.preventDefault();del()}
   if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!typing){e.preventDefault();undo()}});
@@ -526,34 +617,85 @@ document.addEventListener('keydown',e=>{
 const hasClaude=!!(window.claude&&typeof window.claude.use==='function');
 const dlP=hasClaude?Promise.resolve(window.claude.use('downloads')).catch(()=>null):Promise.resolve(null);
 const ready=()=>hasText()||S.imgs.length||(S.bg==='image'&&S.bgim);
-const toBlob=type=>new Promise((res,rej)=>{const [W,H]=dims(),c=document.createElement('canvas');c.width=W;c.height=H;paint(c.getContext('2d'),W,H,S,'out');c.toBlob(b=>b?res(b):rej(new Error('blob')),type,.92)});
-async function makeFile(){const png=fmt==='png'||S.bg==='transparent',nn=S.no.trim().replace(/[\\/:*?"<>|]/g,''),blob=await toBlob(png?'image/png':'image/jpeg');return{blob,name:'題目圖片'+(nn?'_'+nn:'')+(png?'.png':'.jpg')}}
+const toBlob=(type,s=S)=>new Promise((res,rej)=>{const [W,H]=dims(),c=document.createElement('canvas');c.width=W;c.height=H;paint(c.getContext('2d'),W,H,s,'out');c.toBlob(b=>b?res(b):rej(new Error('blob')),type,.92)});
+const safe=t=>t.trim().replace(/[\\/:*?"<>|]/g,'');
+async function makeFile(p=S,i=cur){const png=fmt==='png'||p.bg==='transparent';if(document.fonts&&document.fonts.load)await Promise.race([Promise.allSettled(fonts4(p)),new Promise(r=>setTimeout(r,4000))]);
+  const w=String(PG.length).length,n=PG.length>1?(/^\d+$/.test(p.no.trim())?p.no.trim():p.no.trim()||String(i+1)).padStart(w,'0'):p.no,nn=safe(n);
+  const blob=await toBlob(png?'image/png':'image/jpeg',p);return{blob,name:'題目圖片'+(nn?'_'+nn:'')+(png?'.png':'.jpg')}}
+const full=p=>!!(p.text.trim()||p.text2.trim()||p.no.trim()||p.imgs.length||(p.bg==='image'&&p.bgim));
+/* every page that has something on it, with no two names alike */
+async function makeAll(step){const out=[],seen={},L=PG.map((p,i)=>[p,i]).filter(([p])=>full(p));for(const [p,i]of L){const f=await makeFile(p,i),k=f.name;seen[k]=(seen[k]||0)+1;if(seen[k]>1)f.name=k.replace(/(\.\w+)$/,`(${seen[k]})$1`);out.push(f);if(step)step(out.length,L.length)}return out}
+const CT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc=d=>{let c=0xFFFFFFFF;for(let i=0;i<d.length;i++)c=CT[(c^d[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zip(fs){
+  const E=new TextEncoder(),out=[],cen=[];let off=0;
+  for(const f of fs){const nm=E.encode(f.name),c=crc(f.data),sz=f.data.length;
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,33,true);h.setUint32(14,c,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,nm.length,true);
+    out.push(h,nm,f.data);
+    const d=new DataView(new ArrayBuffer(46));d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(8,0x0800,true);d.setUint16(14,33,true);d.setUint32(16,c,true);d.setUint32(20,sz,true);d.setUint32(24,sz,true);d.setUint16(28,nm.length,true);d.setUint32(42,off,true);
+    cen.push(d,nm);off+=30+nm.length+sz}
+  const cs=cen.reduce((a,b)=>a+b.byteLength,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,fs.length,true);e.setUint16(10,fs.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...out,...cen,e],{type:'application/zip'});
+}
 /* share: the file is made when the box opens, so the tap can open the share sheet at once */
 let shF=null,shRun=0;
 const canSh=f=>{try{return!!(navigator.share&&navigator.canShare&&navigator.canShare({files:f}))}catch(e){return false}};
 async function prepShare(){
-  const run=++shRun;shF=null;$('sOne').hidden=false;$('sOne').disabled=$('sCopy').disabled=true;
-  if(!ready()){$('sNote').textContent='還沒有文字或圖片';return}
-  $('sNote').textContent='圖片準備中…';let f;
-  try{const {blob,name}=await makeFile();f=new File([blob],name,{type:blob.type})}catch(e){if(run===shRun)$('sNote').textContent='圖片產生失敗，請再試一次';return}
-  if(run!==shRun)return;const ok=canSh([f]);shF=ok?[f]:null;$('sOne').hidden=!ok;$('sOne').disabled=!ok;$('sCopy').disabled=false;
-  $('sNote').textContent=ok?'轉傳會打開手機或電腦的分享選單，可選 LINE、訊息或最近的聊天室':'這裡不能直接轉傳，請按「複製圖片」，再到 LINE 或其他聊天室貼上';
+  const run=++shRun;shF={one:null,all:null};const m=PG.length>1;$('sOne').hidden=false;$('sAll').hidden=!m;$('sOne').textContent=m?'轉傳這頁':'轉傳圖片';$('sAll').textContent='轉傳全部';$('sOne').disabled=$('sAll').disabled=$('sCopy').disabled=true;$('sNote').hidden=true;
+  const file=({blob,name})=>new File([blob],name,{type:blob.type});
+  try{
+    if(ready()){const f=file(await makeFile());if(run!==shRun)return;const ok=canSh([f]);if(ok)shF.one=[f];$('sOne').hidden=!ok;if(!ok)$('sAll').hidden=true;$('sOne').disabled=!ok;$('sCopy').disabled=false;if(!ok)return}
+    else{$('sNote').hidden=false;$('sNote').textContent='這頁還沒有文字或圖片'}
+    if(!m)return;
+    const all=(await makeAll((a,b)=>{if(run===shRun)$('sAll').textContent=`準備中 ${a}/${b}`;if(run!==shRun||$('shareM').hidden)throw 0})).map(file);if(run!==shRun)return;
+    const ok=all.length&&canSh(all);if(ok)shF.all=all;$('sAll').disabled=!ok;$('sAll').textContent=ok?`轉傳全部 ${all.length} 張`:'張數太多，請用下載 ZIP';
+  }catch(e){if(e&&run===shRun){$('sNote').hidden=false;$('sNote').textContent='圖片產生失敗，請再試一次'}}
 }
-$('sOne').onclick=async()=>{if(!shF)return;try{await navigator.share({files:shF});menu(false)}catch(e){if(e&&e.name!=='AbortError')toast('沒辦法打開分享選單，請改用複製圖片或下載')}};
+const shareF=async k=>{const f=shF&&shF[k];if(!f)return;try{await navigator.share({files:f});menu(false)}catch(e){if(e&&e.name!=='AbortError')toast('沒辦法打開分享選單，請改用複製圖片或下載')}};
+$('sOne').onclick=()=>shareF('one');$('sAll').onclick=()=>shareF('all');
 $('sCopy').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':toBlob('image/png')})]);menu(false);toast('已複製圖片，到聊天室貼上就可以')}catch(e){toast('這裡不允許複製圖片，請改用下載')}};
-$('bSave').onclick=async()=>{menu(false);
-  if(!ready()){toast('還沒有文字或圖片');return}
-  let blob,name;try{({blob,name}=await makeFile())}catch(e){toast('圖片產生失敗，請再試一次');return}
-  const dl=await dlP;
+async function saveFile(name,blob){const dl=await dlP;
   if(dl){try{await dl.save({filename:name,data:blob});toast('已下載：'+name)}catch(err){toast(err&&err.code==='declined'?'已取消下載':'下載沒有成功，請在瀏覽器開啟此頁再試一次')}return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('bSave').onclick=async()=>{menu(false);if(!ready()){toast('這頁還沒有文字或圖片');return}
+  try{const {blob,name}=await makeFile();await saveFile(name,blob)}catch(e){toast('圖片產生失敗，請再試一次')}};
+$('bZip').onclick=async()=>{menu(false);if(!PG.some(full)){toast('還沒有文字或圖片');return}$('bZip').disabled=true;
+  try{const fs=await makeAll((a,b)=>toast(`製作圖片 ${a}／${b}`)),L=[];for(const f of fs)L.push({name:f.name,data:new Uint8Array(await f.blob.arrayBuffer())});
+    const d=new Date(),p=n=>String(n).padStart(2,'0');await saveFile(`題目圖片_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.zip`,zip(L))}
+  catch(e){toast('打包沒有成功，請再試一次')}$('bZip').disabled=false};
+
+/* question bank: file or pasted text → list to check → one page per question */
+let QS=[],impRun=0;
+const step=n=>{$('d1').hidden=n!==1;$('d2').hidden=$('d3').hidden=n!==2;$('dMsg').textContent='選擇題庫檔案';$('dT').textContent=n===1?'匯入題庫':`找到 ${QS.length} 題，請確認`};
+function openImp(){menu(false);step(1);$('dim').hidden=false;$('dPick').focus()}
+function closeImp(){impRun++;$('dim').hidden=true}
+$('bImp').onclick=openImp;$('dX').onclick=closeImp;$('dBack').onclick=()=>step(1);$('dPick').onclick=()=>$('fQ').click();
+$('dim').addEventListener('pointerdown',e=>{if(e.target===$('dim')&&$('d2').hidden)closeImp()});
+$('fQ').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)readFile(f)};
+for(const t of['dragover','drop'])$('dim').addEventListener(t,e=>{e.preventDefault();if(t==='drop'&&e.dataTransfer.files[0])readFile(e.dataTransfer.files[0])});
+async function readFile(f){const run=++impRun;step(1);$('dMsg').textContent='讀取中…';
+  try{const r=await QuizImport.fromFile(f,(a,b)=>{if(run===impRun)$('dMsg').textContent=`讀取中 ${a}／${b} 頁`});if(run===impRun)found(r)}
+  catch(e){if(run===impRun){step(1);toast(e&&e.user?e.message:'這個檔案讀不出來，請改用貼上文字')}}}
+$('dRead').onclick=()=>{const t=$('dTxt').value;if(!t.trim()){toast('請先貼上題目');return}found(QuizImport.fromText(t))};
+function found(r){if(!r.length){step(1);toast('找不到題目，請確認檔案內容，或改用貼上文字');return}
+  QS=r.slice(0,MAXP);step(2);if(r.length>MAXP)toast(`一次最多 ${MAXP} 題，只取前 ${MAXP} 題`);const el=$('ql');el.textContent='';el.parentNode.scrollTop=0;
+  QS.forEach(q=>{const l=document.createElement('label'),c=document.createElement('input'),n=document.createElement('i'),d=document.createElement('div');c.type='checkbox';c.checked=true;n.textContent=q.no;for(const t of[q.text,q.text2])if(t){const p=document.createElement('p');p.textContent=t;d.append(p)}l.append(c,n,d);el.append(l)});
+  const has=PG.some(p=>p.text.trim()||p.text2.trim()||p.imgs.length);$('dAddL').hidden=!has;$('dAdd').checked=false;count()}
+const picked=()=>QS.filter((_,i)=>$('ql').children[i].firstChild.checked);
+const count=()=>{const n=picked().length;$('dGo').textContent=`製作 ${n} 頁`;$('dGo').disabled=!n};$('ql').onchange=count;
+$('dGo').onclick=()=>{let L=picked();checkpoint();const add=$('dAdd').checked&&!$('dAddL').hidden,base=blank();
+  if(base.tpl==='free'&&!add)Object.assign(base,BASE,TPL.bi.d,{tpl:'bi'});
+  if(add&&PG.length+L.length>MAXP){L=L.slice(0,MAXP-PG.length);toast(`最多 ${MAXP} 頁，只加入前 ${L.length} 題`)}if(!L.length)return;
+  const ps=L.map(q=>({...base,imgs:[],text:q.text,text2:q.text2,no:$('dNo').checked?q.no:''}));
+  const at=add?PG.length:0;PG=add?[...PG,...ps]:ps;cur=at;S=PG[cur];sel=-1;scope='all';closeImp();checkpoint();setTab('tpl');show();fontAll();toast(`已做好 ${ps.length} 頁，可以挑版面，再逐頁微調`)};
 let tm=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tm);tm=setTimeout(()=>t.classList.remove('show'),2600)}
 
 /* text handed over in the link (字數計算機 → 做成圖片); stays in the browser, then leaves the address bar */
 if(location.hash.startsWith('#t=')){try{S.text=txt.value=decodeURIComponent(location.hash.slice(3))}catch(e){}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 fill();
-fontOpts();setTab('text');sync();draw();fontLoad();
-if(document.fonts){document.fonts.ready.then(()=>draw(false));document.fonts.addEventListener('loadingdone',()=>draw(false))}
+fontOpts();setTab('text');sync();draw();fontLoad();strip();
+if(document.fonts){document.fonts.ready.then(()=>draw(false));document.fonts.addEventListener('loadingdone',()=>{fontV++;draw(false);strip()})}
 }
 </script>
 </body>
