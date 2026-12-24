@@ -4,14 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>題目圖片製作</title>
+<meta name="description" content="打上題目、放圖片、調整版面，做好 Kahoot 的題目圖片。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="題目圖片製作">
+<meta property="og:description" content="打上題目、放圖片、調整版面，做好 Kahoot 的題目圖片。">
+<meta property="og:url" content="https://kahoot-tools.github.io/text/maker.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="題目圖片製作">
+<meta name="twitter:description" content="打上題目、放圖片、調整版面，做好 Kahoot 的題目圖片。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='14' height='14' rx='3' fill='%23e21b3c'/%3E%3Crect x='17' y='1' width='14' height='14' rx='3' fill='%231368ce'/%3E%3Crect x='1' y='17' width='14' height='14' rx='3' fill='%23d89e00'/%3E%3Crect x='17' y='17' width='14' height='14' rx='3' fill='%2326890c'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chocolate+Classical+Sans&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cactus+Classical+Serif&display=swap">
 <style>
-/* VOICE: 跟選項圖片製作同一套：親切、實用的 Kahoot 小工具
-   IDEA: 左邊一張真的畫布，右邊是可捲動的設定欄
-   PICTURE: 即時預覽的畫布，透明處顯示深色棋盤格
-   COLOUR and TYPE: Kahoot 紫 #46178f 頂欄與主要按鈕、淡紫底；Noto Sans TC
-   LAYOUT: 一個畫面：預覽固定在左，設定欄自己捲動；手機改為預覽釘在上方 */
+/* 與選項圖片製作同一套版面：左預覽、右上分頁；手機一頁一個設定面板，分頁列貼底 */
 :root{color-scheme:light dark;--bg:light-dark(#f3f0f8,#14111b);--card:light-dark(#fff,#211c2b);--ink:light-dark(#1f1630,#eee9f7);--mute:light-dark(#6b6280,#a99fbd);--line:light-dark(#e3ddee,#3a3248);--pur:#46178f;--acc:light-dark(#46178f,#c4a3ff);--soft:light-dark(#efe8fb,#2d2540)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -21,421 +31,409 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans TC"
 .top svg{width:30px;height:30px;flex:none}
 .top h1{margin:0;font-size:20px;line-height:1.1;font-weight:900}
 .top p{margin:0;opacity:.8;font-size:13px}
-.top .back{margin-left:auto;color:#fff;text-decoration:none;font-size:13px;padding:6px 12px;border:1px solid rgba(255,255,255,.4);border-radius:999px;white-space:nowrap}
-.top .back:hover{background:rgba(255,255,255,.12)}
-.app{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,390px);gap:14px;padding:14px max(2vw,14px);width:100%;max-width:1560px;margin:0 auto}
+.top{position:relative;z-index:10}
+.acts{margin-left:auto;display:flex;gap:8px;align-items:center;position:relative;flex:none}
+.hb{min-height:38px;border:0;border-radius:19px;display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.16);color:#fff;font-weight:700}
+.top .hb svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.300;stroke-linecap:round;stroke-linejoin:round}
+.hb.sv{background:#fff;color:#46178f;padding:0 16px 0 12px}
+.menu{position:absolute;right:0;top:calc(100% + 8px);width:232px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 36px rgba(20,5,50,.35);padding:12px;display:grid;gap:8px}
+.menu .lbl{margin:0}.menu .note{margin:0;opacity:1}
+.m{display:none!important}
+.app{flex:1;min-height:0;display:grid;grid-template:"stage tabs" auto "stage sheet" minmax(0,1fr)/minmax(0,1fr) minmax(340px,420px);gap:0 14px;padding:14px max(2vw,14px);width:100%;max-width:1560px;margin:0 auto}
 .card{background:var(--card);border-radius:16px;box-shadow:0 6px 22px rgba(40,10,90,.1)}
 .stage{display:flex;flex-direction:column;min-height:0;padding:12px}
-.cv{position:relative;flex:1;min-height:200px;border-radius:12px;background:var(--soft)}
-#cv{position:absolute;inset:10px;margin:auto;max-width:calc(100% - 20px);max-height:calc(100% - 20px);width:auto;height:auto;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.15);background:repeating-conic-gradient(#ffffff 0 25%,#e3e3e6 0 50%) 0 0/20px 20px}
-#cv{touch-action:none}
-#cv.over{outline:4px solid #e21b3c;outline-offset:3px}
-.sbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px;flex:none;font-size:13px;color:var(--mute)}
-.warn{color:#e21b3c;font-weight:700}
+.cv{position:relative;flex:1;min-height:200px;border-radius:12px;background:var(--soft);transition:outline .15s}
+.cv.drop{outline:3px dashed var(--acc)}
 button,select{font:inherit;color:inherit;min-height:42px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;white-space:nowrap}
 button:hover{border-color:var(--acc)}
-button svg{width:17px;height:17px;flex:none}
-button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,.upl:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .pri{background:var(--pur);border-color:var(--pur);color:#fff;font-weight:700}
+output{font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right;color:var(--ink);font-size:14px}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0;flex:none}
 input[type=range]{accent-color:var(--acc);width:100%;height:26px;margin:0}
-output,.num{font-variant-numeric:tabular-nums;text-align:right;color:var(--ink);font-size:12px}
 .panel{overflow-y:auto;display:flex;flex-direction:column;min-height:0}
-.pb{padding:14px 16px;flex:1}
-.panel h2{font-size:14px;margin:16px 0 6px;display:flex;justify-content:space-between;align-items:baseline}
+.panel h2{font-size:14px;margin:14px 0 6px;display:flex;justify-content:space-between;align-items:baseline}
 .panel h2:first-child{margin-top:0}
 .panel h2 small{font-weight:400;color:var(--mute);font-size:12px}
-textarea{display:block;width:100%;min-height:130px;font:inherit;font-size:17px;line-height:1.7;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;resize:vertical}
+textarea{display:block;width:100%;font:inherit;font-size:18px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;resize:vertical}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{flex:1 1 auto;min-height:38px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:5px}
-.seg button[aria-pressed=true]{border-color:var(--acc);background:var(--soft);font-weight:700}
+.seg button{flex:1 1 auto;min-height:38px;padding:0 10px}
 .lbl{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
 .lbl select{display:block;width:100%;margin-top:4px}
-.rng{display:grid;grid-template-columns:3.2em minmax(0,1fr) 3em;align-items:center;gap:6px;font-size:13px;color:var(--mute);margin-top:4px}
-.crow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}
-input[type=color]{width:40px;height:40px;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--card);cursor:pointer;flex:none}
-.chk{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink)}
-.chk input{width:18px;height:18px;accent-color:var(--acc)}
-.upl{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px;color:var(--ink);white-space:nowrap}
-.upl:hover{border-color:var(--acc)}
-.upl svg{width:16px;height:16px}
-.fontup{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--mute)}
-input[type=file]{display:none}
-.box{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.box h2{margin-top:0}
-.box .sub{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
-.hex{font-variant-numeric:tabular-nums}
-.imgs{display:flex;flex-direction:column;gap:6px;margin-top:10px}
-.imgs:empty{display:none}
-.irow{display:flex;align-items:center;gap:8px;padding:4px 6px 4px 4px;border:2px solid var(--line);border-radius:10px;cursor:pointer;background:var(--card)}
-.irow.on{border-color:var(--acc);background:var(--soft)}
-.irow img{width:40px;height:40px;object-fit:cover;border-radius:6px;flex:none;background:repeating-conic-gradient(#fff 0 25%,#e3e3e6 0 50%) 0 0/10px 10px}
-.irow span{flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.irow button{min-height:34px;width:34px;padding:0;display:grid;place-items:center;flex:none}
-.irow button svg{width:16px;height:16px}
-.tip{font-size:12px;color:var(--mute);margin:8px 0 0}
-.pf{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px;display:flex;gap:8px;border-radius:0 0 16px 16px}
-.pf button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.grid2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px;align-items:start}
+.nine{display:grid;grid-template-columns:repeat(3,36px);gap:4px}
+.nine button{min-height:36px;padding:0;display:grid;place-items:center}
+.nine button::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--mute)}
+.nine .on::after{background:var(--acc);width:11px;height:11px}
+.rng{display:grid;grid-template-columns:4.2em minmax(0,1fr) 3em;align-items:center;gap:6px;font-size:13px;color:var(--mute);margin-top:4px}
+.rng output{font-size:12px;min-width:0}
+.crow{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}.crow>span{width:2.6em;flex:none}
+.crow input{width:40px;height:40px;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--card);cursor:pointer;flex:none}
+.quick{display:flex;gap:5px;flex-wrap:wrap}.quick button{width:30px;min-height:30px;height:30px;padding:0;border-radius:50%;border:2px solid var(--line);background:var(--q)}.quick .qt{background:repeating-conic-gradient(#bbb 0 25%,#fff 0 50%) 0 0/10px 10px}
+.quick button.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--card) inset}
+.note{font-size:12px;color:var(--mute);margin:0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1f1630;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;font-size:15px;max-width:90vw;z-index:20}
-.toast.on{opacity:1;transform:translateX(-50%)}
+.toast.show{opacity:1;transform:translateX(-50%)}
 .site-foot{flex:none;color:var(--mute);font-size:12px;padding:0 max(2vw,14px) 10px}
 .site-foot div{max-width:1560px;margin:0 auto;border-top:1px solid var(--line);padding-top:8px;text-align:center}
+/* settings: one tab at a time. Tabs sit on top of the right block; phones move them to the bottom edge */
+.stage{grid-area:stage}.tabs{grid-area:tabs}.panel{grid-area:sheet;border-radius:0 0 16px 16px}
+.tabs button{border:0;background:none;min-height:54px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;line-height:1.3;color:var(--mute);border-radius:10px}
+.tabs button:hover{background:var(--soft)}
+.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.900;stroke-linecap:round;stroke-linejoin:round}
+.tabs .on{color:var(--acc);background:var(--soft);font-weight:700}
+.panel{display:none}.panel section{display:none}.panel h2{margin-top:0}
+body:not([data-tab=""]) .panel{display:flex}
+.wide{width:100%;margin-top:14px}
+.rng{grid-template-columns:4.600em minmax(0,1fr) 3em;min-height:34px}.colors{margin-top:0}
+.rat{flex-wrap:nowrap}.rat button{flex:1 1 0;padding:7px 2px 5px;display:grid;justify-items:center;gap:4px;font-size:13px;line-height:1.200}
+.ri{height:24px;display:grid;place-items:center}.ri i{display:block;border:2px solid currentColor;border-radius:4px;position:relative}
+.ri .fr4{border-radius:0}.ri .fr4::before,.ri .fr4::after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:currentColor}.ri .fr4::before{left:-4px;top:-4px}.ri .fr4::after{right:-4px;bottom:-4px}
+.fonts b{height:38px;display:grid;place-items:center;font-size:23px;line-height:1}.fonts span{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:11.500px;color:var(--mute)}
+/* phones: one fixed screen. preview on top, one settings sheet at a time, tab bar flush at the bottom */
 @media(max-width:900px){
-  body{height:auto;overflow:auto;display:block}
-  .app{display:block;padding:10px}
-  .stage{position:sticky;top:0;z-index:5;border-radius:0 0 16px 16px;margin:-10px -10px 10px;padding:10px}
-  .cv{flex:none;height:34vh;min-height:0}
-  .panel{overflow:visible}
-  .pf{padding:10px 12px}
-  .top p{display:none}
-  .site-foot{padding-bottom:20px}
+  html,body{overflow:hidden;overscroll-behavior:none}
+  body{height:var(--vh,100dvh);--sheet:252px}
+  .top{padding:6px 12px;gap:8px}.top svg{width:24px;height:24px}.top h1{font-size:17px}.top>div>p:not(.note){display:none}
+  button.m{display:inline-flex!important;align-items:center;justify-content:center}p.m{display:block!important}.menu .cr{font-size:10.5px;white-space:nowrap;text-align:center;letter-spacing:-.01em}
+  .hb.m{width:38px;padding:0}.hb{min-height:36px}
+  .site-foot,.hint{display:none!important}
+  .app{display:flex;flex-direction:column;gap:0;padding:0;min-height:0}
+  .card{border-radius:0;box-shadow:none}
+  .stage{flex:1;padding:8px 0 0}
+  .cv{border-radius:0;min-height:0}
+  .panel{height:var(--sheet);flex:none;margin:0;border-top:1px solid var(--line);background:var(--card)}
+  .panel{overscroll-behavior:contain}
+  .lbl select,.crow input{font-size:16px}
+  .tabs{border-radius:0;box-shadow:none;background:var(--card);border-top:1px solid var(--line);padding:3px 4px max(3px,env(safe-area-inset-bottom))}
+  .tabs button{min-height:48px;gap:1px;font-size:12px}
+  .toast{bottom:auto;top:56px;font-size:14px;width:max-content}
+  /* keyboard open: keep just the preview and the text box */
+  body.kb .tabs,body.kb .txopt{display:none!important}
+  body.kb{--sheet:auto}
 }
+@media(max-width:900px) and (max-height:500px) and (orientation:landscape){
+  .app{display:grid;grid-template:"stage sheet" minmax(0,1fr) "tabs tabs" auto/minmax(0,1.150fr) minmax(0,1fr)}body[data-tab=""] .app{grid-template-columns:minmax(0,1fr) 0}.panel{height:auto;border-top:0;border-left:1px solid var(--line)}
+  .tabs button{min-height:38px;flex-direction:row;gap:5px}
+}
+/* this page */
+#cv{position:absolute;inset:10px;margin:auto;max-width:calc(100% - 20px);max-height:calc(100% - 20px);width:auto;height:auto;touch-action:none;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.15);background:repeating-conic-gradient(#fff 0 25%,#e3e3e6 0 50%) 0 0/20px 20px}
+#cv.over{outline:4px solid #e21b3c;outline-offset:2px}
+.warn{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#e21b3c;color:#fff;font-size:13px;font-weight:700;padding:5px 14px;border-radius:16px;white-space:nowrap;pointer-events:none}
+.hb.ic{width:38px;padding:0;justify-content:center}
+.seg .on,.nine .on,.fonts .on{border-color:var(--acc);background:var(--soft);font-weight:700}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);flex:none;gap:2px;background:var(--card);border-bottom:1px solid var(--line);border-radius:16px 16px 0 0;padding:8px;box-shadow:0 6px 22px rgba(40,10,90,.1);position:relative;z-index:1}
+body[data-tab=text] section[data-tab=text],body[data-tab=edit] section[data-tab=edit],body[data-tab=img] section[data-tab=img],body[data-tab=style] section[data-tab=style]{display:block}
+.in{padding:14px 16px}.panel h2.gap,[data-p]+[data-p]{margin-top:18px}
+.sub{display:none}
+.fonts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.fonts button{min-height:0;padding:3px;border-width:2px;font-size:12px;line-height:1.3;display:grid;gap:2px;justify-items:center;overflow:hidden}
+.bgx{margin-top:10px;min-height:42px}.fn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wide.first{margin-top:0}
+.thumbs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}.thumbs:empty{display:none}
+.thumbs button{width:54px;min-height:54px;padding:0;border-width:2px;background:var(--card) center/contain no-repeat}.thumbs .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+#noImg{margin:10px 0}.layer{margin-top:14px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}.g3 button{padding:0 2px;font-size:14px}
+.txopt{margin-top:4px}.szr{display:flex;align-items:center;gap:6px;min-height:36px}.szr output{min-width:2.4em}.tg{margin-top:6px}
+@media(max-width:900px){
+  body:not(.kb){--sheet:272px}.pt{display:none!important}[data-p]{margin:0!important}[data-p].off{display:none}
+  .in{padding:10px 12px}.stage{padding:0}
+  .tabs{border-radius:0;box-shadow:none;border-bottom:0;border-top:1px solid var(--line);padding:3px 4px max(3px,env(safe-area-inset-bottom))}
+  .sub{display:flex;gap:4px;position:sticky;top:0;z-index:2;background:var(--card);padding:6px 12px 0;border-bottom:1px solid var(--line)}
+  .sub button{border:0;border-radius:0;background:none;padding:0 12px;min-height:38px;color:var(--mute)}.sub .on{color:var(--acc);font-weight:700;box-shadow:inset 0 -3px var(--acc)}
+  textarea{height:62px;font-size:16px;line-height:1.4;resize:none}
+  .thumbs{flex-wrap:nowrap;overflow-x:auto;padding:2px;margin:8px 0 4px}.thumbs button{flex:none;width:46px;min-height:46px}
+  .wide{margin-top:10px}.layer{margin-top:8px}
+}
+@media(max-width:900px) and (max-height:500px) and (orientation:landscape){.tabs button{min-height:38px;flex-direction:row;gap:5px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
-<body>
+<body data-tab="text">
 <header class="top">
 <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="3" fill="#e21b3c"/><rect x="17" y="1" width="14" height="14" rx="3" fill="#1368ce"/><rect x="1" y="17" width="14" height="14" rx="3" fill="#d89e00"/><rect x="17" y="17" width="14" height="14" rx="3" fill="#26890c"/></svg>
-<div><h1>題目圖片製作</h1><p>輸入題目文字，調整版面與背景，下載成圖片</p></div>
-<a class="back" href="index.html">← 字數計算機</a>
+<div><h1>題目圖片製作</h1><p>打上題目、放圖片、調整版面，做好 Kahoot 的題目圖</p></div>
+<div class="acts">
+  <button class="hb ic" id="bUndo" aria-label="復原" title="復原（Ctrl+Z）" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+  <button class="hb sv" id="bMenu" aria-haspopup="true" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>儲存</button>
+  <div class="menu" id="menu" hidden>
+    <span class="lbl">檔案格式</span><div class="seg" id="fmt"><button data-v="png">PNG</button><button data-v="jpg">JPG</button></div>
+    <button class="pri" id="bSave">下載圖片</button>
+    <p class="note" id="note"></p>
+    <p class="note m cr">© 2026 skyeva. All rights reserved.</p>
+  </div>
+</div>
 </header>
 
 <main class="app">
 <section class="card stage">
-  <div class="cv"><canvas id="cv" width="1800" height="1200" aria-label="圖片預覽"></canvas></div>
-  <div class="sbar"><span id="dim">1800 × 1200 px</span><span class="warn" id="warn" hidden>⚠ 文字超出畫布，下載後會被切掉</span></div>
+  <div class="cv" id="cvWrap"><canvas id="cv" width="1800" height="1200" aria-label="圖片預覽"></canvas>
+    <div class="warn" id="warn" role="status" hidden>文字超出畫布，下載後會被切掉</div></div>
+  <p class="hint">拖曳圖片移動位置，拉右下角的圓點放大縮小，按 Delete 可刪除選取的圖片。也可以把圖片檔直接拖進預覽框。</p>
 </section>
 
-<aside class="card panel">
-  <div class="pb">
-    <h2>文字內容<small>Enter 可手動換行</small></h2>
-    <textarea id="txt" aria-label="文字內容" placeholder="在這裡輸入題目…"></textarea>
+<aside class="card panel" id="panel">
+  <section data-tab="edit"><div class="in">
+    <h2>尺寸比例</h2>
+    <div class="seg rat" id="ratio"></div>
+    <h2 class="gap">背景設定</h2>
+    <div class="seg" id="bg"><button data-v="transparent">透明</button><button data-v="color">顏色</button><button data-v="image">圖片</button></div>
+    <div class="crow bgx" id="bgColorRow"><input type="color" id="bgcolor" aria-label="背景顏色"><div class="quick" data-for="bgcolor"></div></div>
+    <div class="crow bgx" id="bgImgRow"><button id="bBg">選擇背景圖片</button><span class="fn" id="bgName">尚未選擇</span></div>
+    <button id="bClear" class="wide">清空文字和圖片</button>
+  </div></section>
 
-    <h2>對齊</h2>
-    <div class="seg" id="align">
-      <button data-v="left" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 11h10M4 16h16M4 21h10"/></svg>靠左</button>
-      <button data-v="center" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 11h10M4 16h16M7 21h10"/></svg>置中</button>
-      <button data-v="right" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M10 11h10M4 16h16M10 21h10"/></svg>靠右</button>
+  <section data-tab="img"><div class="in">
+    <button class="pri wide first" id="bPick">上傳圖片（可多選）</button>
+    <div class="thumbs" id="thumbs"></div>
+    <p class="note" id="noImg">還沒有圖片。上傳後可以在預覽上拖曳擺放，拉右下角縮放。</p>
+    <div id="imgOpt">
+      <label class="rng">大小<input type="range" id="iw" min="5" max="150" step="1"><output id="o_iw"></output></label>
+      <div class="g3"><button id="iMid">置中</button><button id="iTop">移到最上層</button><button id="iDel">刪除這張</button></div>
     </div>
-    <div class="seg" id="valign" style="margin-top:6px">
-      <button data-v="top" aria-pressed="false">置頂</button>
-      <button data-v="middle" aria-pressed="true">垂直置中</button>
-      <button data-v="bottom" aria-pressed="false">置底</button>
-    </div>
+    <div class="layer"><span class="lbl">圖片和文字重疊時</span>
+    <div class="seg" id="imgTop"><button data-v="0">文字在上面</button><button data-v="1">圖片在上面</button></div></div>
+  </div></section>
 
-    <h2>畫布比例</h2>
-    <div class="seg" id="ratio">
-      <button data-v="3:2" aria-pressed="true">3:2</button>
-      <button data-v="4:3" aria-pressed="false">4:3</button>
-      <button data-v="1:1" aria-pressed="false">1:1</button>
-      <button data-v="16:9" aria-pressed="false">16:9</button>
+  <section data-tab="text"><div class="in">
+    <h2>文字內容<small>Enter 可換行</small></h2>
+    <textarea id="txt" rows="3" aria-label="文字內容" placeholder="在這裡輸入題目"></textarea>
+    <div class="grid2 txopt">
+      <div><span class="lbl">位置</span><div class="nine" id="align"></div></div>
+      <div><span class="lbl">大小</span>
+        <div class="szr"><input type="range" id="size" min="16" max="300" step="1" aria-label="文字大小"><output id="o_size"></output></div>
+        <div class="seg tg"><button id="bold" aria-pressed="false">粗體</button><button id="wrap" aria-pressed="true">自動換行</button></div></div>
     </div>
+  </div></section>
 
-    <div class="box">
-      <h2>插入圖片<small>可上傳多張</small></h2>
-      <div class="fontup" style="margin-top:0">
-        <label class="upl" for="imgfile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg>上傳圖片</label>
-        <input id="imgfile" type="file" accept="image/*" multiple>
-        <label class="chk" style="font-size:13px"><input id="imgTop" type="checkbox">圖片放在文字上層</label>
-      </div>
-      <div class="imgs" id="imgs"></div>
-      <p class="tip">在預覽上拖曳圖片移動位置，拉右下角的圓點放大縮小。選取後按 Delete 可刪除。</p>
+  <section data-tab="style">
+    <div class="sub" id="sub"><button data-s="font">字體</button><button data-s="col">顏色</button><button data-s="siz">間距</button></div>
+    <div class="in">
+    <div data-p="font"><h2 class="pt">字體</h2>
+      <div class="fonts" id="font"></div>
+      <p class="note">可上傳 TTF、OTF、WOFF，重新開啟網頁需再上傳一次</p></div>
+    <div data-p="col"><h2 class="pt">文字顏色</h2>
+      <div class="crow"><input type="color" id="color" aria-label="文字顏色"><div class="quick" data-for="color"></div></div></div>
+    <div data-p="siz"><h2 class="pt">間距</h2>
+      <label class="rng">行距<input type="range" id="lh" min="1" max="2.5" step="0.05"><output id="o_lh"></output></label>
+      <label class="rng">邊距<input type="range" id="pad" min="0" max="300" step="5"><output id="o_pad"></output></label></div>
     </div>
-
-    <div class="box">
-      <h2>文字樣式</h2>
-      <label class="lbl">字型<select id="font"></select></label>
-      <div class="fontup">
-        <label class="upl" for="ttf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>上傳自己的字體</label>
-        <span>TTF、OTF、WOFF 皆可，重新開啟網頁需再上傳一次</span>
-        <input id="ttf" type="file" accept=".ttf,.otf,.woff,.woff2">
-      </div>
-      <span class="lbl">調整</span>
-      <label class="rng">大小<input id="size" type="range" min="16" max="200" value="64"><span class="num" id="sizeV">64</span></label>
-      <label class="rng">行距<input id="lh" type="range" min="1" max="2.5" step="0.05" value="1.5"><span class="num" id="lhV">1.5</span></label>
-      <label class="rng">邊距<input id="pad" type="range" min="0" max="300" value="100"><span class="num" id="padV">100</span></label>
-      <div class="crow">
-        <span>顏色</span><input id="color" type="color" value="#111314" aria-label="文字顏色">
-        <label class="chk"><input id="bold" type="checkbox">粗體</label>
-        <label class="chk"><input id="wrap" type="checkbox" checked>自動換行</label>
-      </div>
-    </div>
-
-    <div class="box">
-      <h2>背景設定</h2>
-      <div class="seg" id="bgmode">
-        <button data-v="transparent" aria-pressed="false">透明</button>
-        <button data-v="color" aria-pressed="true">顏色</button>
-        <button data-v="image" aria-pressed="false">圖片</button>
-      </div>
-      <div class="sub" id="bgColorRow"><span>顏色</span><input id="bgcolor" type="color" value="#ffffff" aria-label="背景顏色"><span class="hex" id="bgHex">#FFFFFF</span></div>
-      <div class="sub" id="bgImgRow" hidden>
-        <label class="upl" for="bgfile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg>選擇背景圖片</label>
-        <input id="bgfile" type="file" accept="image/*">
-        <span id="bgName">尚未選擇</span>
-      </div>
-    </div>
-  </div>
-  <div class="pf">
-    <button id="clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>清空</button>
-    <button class="pri" id="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>下載圖片</button>
-  </div>
+  </section>
 </aside>
+<nav class="tabs" id="tabs" aria-label="編輯項目">
+  <button data-t="edit"><svg viewBox="0 0 24 24"><path d="M7 2.5V17h14.5M2.5 7H17v14.5"/></svg>編輯</button>
+  <button data-t="img"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5.5-5 3.5 3 3-2.5 4.5 4"/></svg>圖片</button>
+  <button data-t="text"><svg viewBox="0 0 24 24"><path d="M5 7V4.5h14V7M12 4.5V20M9 20h6"/></svg>文字</button>
+  <button data-t="style"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>樣式</button>
+</nav>
 </main>
 <footer class="site-foot"><div>© 2026 skyeva. All rights reserved.</div></footer>
+<input type="file" id="fI" accept="image/*" multiple hidden>
+<input type="file" id="fB" accept="image/*" hidden>
+<input type="file" id="fF" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" multiple hidden>
 <div class="toast" id="toast" role="status"></div>
+
 <script>
 {
-  const $ = id => document.getElementById(id);
-  const cv = $('cv'), ctx = cv.getContext('2d'), txt = $('txt');
-  const SIZES = {'3:2': [1800, 1200], '4:3': [1600, 1200], '1:1': [1200, 1200], '16:9': [1920, 1080]};
-  const FONTS = [
-    {name: 'Noto Sans TC 思源黑體', fam: 'Noto Sans TC', g: 'Noto+Sans+TC:wght@400;700'},
-    {name: 'Noto Serif TC 思源宋體', fam: 'Noto Serif TC', g: 'Noto+Serif+TC:wght@400;700'},
-    {name: 'LXGW WenKai TC 霞鶩文楷', fam: 'LXGW WenKai TC', g: 'LXGW+WenKai+TC:wght@400;700'},
-    {name: 'Iansui 芫荽', fam: 'Iansui', g: 'Iansui'},
-    {name: 'Huninn 粉圓', fam: 'Huninn', g: 'Huninn'},
-    {name: 'Chocolate Classical Sans 朱古力黑體', fam: 'Chocolate Classical Sans', g: 'Chocolate+Classical+Sans'},
-    {name: 'Cactus Classical Serif 仙人掌明體', fam: 'Cactus Classical Serif', g: 'Cactus+Classical+Serif'},
-    {name: '微軟正黑體（本機字型）', fam: 'Microsoft JhengHei', local: true},
-    {name: '標楷體（本機字型）', fam: 'DFKai-SB', local: true},
-    {name: '新細明體（本機字型）', fam: 'PMingLiU', local: true}
-  ];
-  const imgs = []; let sel = -1;
-  const st = {align: 'left', valign: 'middle', ratio: '3:2', bg: 'color', img: null, font: FONTS[0]};
-  const loaded = new Set();
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),txt=$('txt');
+const RAT={'3:2':[1800,1200],'4:3':[1600,1200],'16:9':[1920,1080],'1:1':[1200,1200]};
+const FONTS=[['Noto Sans TC','思源黑體'],['Noto Serif TC','思源宋體'],['LXGW WenKai TC','霞鶩文楷'],['Iansui','芫荽手寫'],['Huninn','粉圓體'],['Chocolate Classical Sans','朱古力黑'],['Cactus Classical Serif','仙人掌明'],['Microsoft JhengHei','微軟正黑*'],['DFKai-SB','標楷體*'],['PMingLiU','新細明體*']];
+const FB='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+/* everything the picture depends on lives here, so undo is a copy of it */
+let S={text:'',align:'ml',ratio:'3:2',bg:'color',bgcolor:'#ffffff',bgim:null,bgname:'',font:0,size:64,lh:1.5,pad:100,color:'#111314',bold:false,wrap:true,imgTop:false,imgs:[]};
+let sel=-1,fmt='png',drag=null,tab='text';
+const dims=()=>RAT[S.ratio];
+const fontStr=()=>`${S.bold?700:400} ${S.size}px "${FONTS[S.font][0]}",${FB}`;
 
-  const fontSel = $('font');
-  const fillFonts = () => { fontSel.innerHTML = FONTS.map((f, i) => `<option value="${i}">${f.name.replace(/[&<>"']/g, '')}</option>`).join(''); };
-  fillFonts();
-
-  const loadGoogle = f => {
-    if (!f.g || loaded.has(f.g)) return;
-    loaded.add(f.g);
-    const l = document.createElement('link');
-    l.rel = 'stylesheet';
-    l.href = `https://fonts.googleapis.com/css2?family=${f.g}&display=swap`;
-    document.head.appendChild(l);
-  };
-
-  const fontStr = () => `${$('bold').checked ? 700 : 400} ${+$('size').value}px "${st.font.fam}", "Noto Sans TC", sans-serif`;
-
-  const NO_START = '，。、？！：；）」』》〉】,.?!:;)%';
-  const wrapLines = (para, maxW) => {
-    if (!$('wrap').checked) return [para];
-    const toks = para.match(/[A-Za-z0-9À-ɏ'’\-]+|\s+|[\s\S]/gu) || [''];
-    const out = []; let line = '';
-    for (let t of toks) {
-      if (ctx.measureText(line + t).width <= maxW || !line.trim()) {
-        if (!line.trim() && ctx.measureText(t).width > maxW && t.length > 1) {
-          for (const c of Array.from(t)) {
-            if (ctx.measureText(line + c).width > maxW && line) { out.push(line); line = c; } else line += c;
-          }
-        } else line += t;
-      } else if (NO_START.includes(t)) { line += t; }
-      else { out.push(line.trimEnd()); line = /^\s+$/.test(t) ? '' : t; }
-    }
-    out.push(line.trimEnd());
-    return out;
-  };
-
-  const drawImgs = () => { for (const o of imgs) ctx.drawImage(o.im, o.x, o.y, o.w, o.h); };
-  const hsize = () => 9 * cv.width / Math.max(1, cv.getBoundingClientRect().width);
-  const draw = (ui = true) => {
-    const [W, H] = SIZES[st.ratio];
-    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-    $('dim').textContent = `${W} × ${H} px`;
-    ctx.clearRect(0, 0, W, H);
-    if (st.bg === 'color') { ctx.fillStyle = $('bgcolor').value; ctx.fillRect(0, 0, W, H); }
-    else if (st.bg === 'image' && st.img) {
-      const im = st.img, s = Math.max(W / im.width, H / im.height);
-      const w = im.width * s, h = im.height * s;
-      ctx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
-    }
-    const imgTop = $('imgTop').checked;
-    if (!imgTop) drawImgs();
-    const size = +$('size').value, lh = size * +$('lh').value, pad = +$('pad').value;
-    ctx.font = fontStr();
-    ctx.fillStyle = $('color').value;
-    ctx.textBaseline = 'middle';
-    ctx.textAlign = st.align;
-    const maxW = Math.max(10, W - pad * 2);
-    const lines = txt.value.split(/\r\n|\r|\n/).flatMap(p => wrapLines(p, maxW));
-    const blockH = lines.length * lh;
-    let y = st.valign === 'top' ? pad : st.valign === 'bottom' ? H - pad - blockH : (H - blockH) / 2;
-    const x = st.align === 'left' ? pad : st.align === 'right' ? W - pad : W / 2;
-    let over = false;
-    for (const l of lines) {
-      const cy = y + lh / 2;
-      ctx.fillText(l, x, cy);
-      if (l.trim()) {
-        const m = ctx.measureText(l);
-        const left = x - m.actualBoundingBoxLeft, right = x + m.actualBoundingBoxRight;
-        const top = cy - m.actualBoundingBoxAscent, bottom = cy + m.actualBoundingBoxDescent;
-        if (left < -0.5 || right > W + 0.5 || top < -0.5 || bottom > H + 0.5) over = true;
-      }
-      y += lh;
-    }
-    if (imgTop) drawImgs();
-    if (ui && imgs[sel]) {
-      const o = imgs[sel], k = hsize();
-      ctx.save();
-      ctx.lineWidth = k * 0.35; ctx.strokeStyle = '#46178f'; ctx.setLineDash([k, k * 0.6]);
-      ctx.strokeRect(o.x, o.y, o.w, o.h);
-      ctx.setLineDash([]); ctx.fillStyle = '#fff'; ctx.lineWidth = k * 0.4;
-      ctx.beginPath(); ctx.arc(o.x + o.w, o.y + o.h, k * 1.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.restore();
-    }
-    cv.classList.toggle('over', over);
-    $('warn').hidden = !over;
-  };
-
-  const redraw = () => {
-    const f = fontStr();
-    draw();
-    if (document.fonts && document.fonts.load) document.fonts.load(f, txt.value || '字').then(draw, () => {});
-  };
-  if (document.fonts) document.fonts.addEventListener('loadingdone', draw);
-
-  const segs = {align: 'align', valign: 'valign', ratio: 'ratio', bgmode: 'bg'};
-  for (const [id, key] of Object.entries(segs)) {
-    $(id).addEventListener('click', e => {
-      const b = e.target.closest('button'); if (!b) return;
-      for (const x of $(id).children) x.setAttribute('aria-pressed', x === b);
-      st[key] = b.dataset.v;
-      if (key === 'bg') { $('bgColorRow').hidden = st.bg !== 'color'; $('bgImgRow').hidden = st.bg !== 'image'; }
-      redraw();
-    });
+const NO_START='，。、？！：；）」』》〉】,.?!:;)%';
+function wrapLines(para,maxW){
+  if(!S.wrap)return[para];
+  const toks=para.match(/[A-Za-z0-9\u00C0-\u024F'’\-]+|\s+|[\s\S]/gu)||[''],out=[];let line='';
+  for(const t of toks){
+    if(ctx.measureText(line+t).width<=maxW||!line.trim()){
+      if(!line.trim()&&ctx.measureText(t).width>maxW&&t.length>1){for(const c of Array.from(t)){if(ctx.measureText(line+c).width>maxW&&line){out.push(line);line=c}else line+=c}}
+      else line+=t}
+    else if(NO_START.includes(t))line+=t;
+    else{out.push(line.trimEnd());line=/^\s+$/.test(t)?'':t}
   }
-  for (const id of ['size', 'lh', 'pad']) $(id).addEventListener('input', () => { $(id + 'V').textContent = $(id).value; redraw(); });
-  for (const id of ['color', 'bgcolor', 'bold', 'wrap']) $(id).addEventListener('input', redraw);
-  $('bgcolor').addEventListener('input', () => { $('bgHex').textContent = $('bgcolor').value.toUpperCase(); });
-  txt.addEventListener('input', redraw);
-  fontSel.addEventListener('change', () => { st.font = FONTS[+fontSel.value]; loadGoogle(st.font); redraw(); });
+  out.push(line.trimEnd());return out;
+}
+const px=()=>cv.width/Math.max(1,cv.getBoundingClientRect().width); /* canvas px per screen px */
+let tbox=null;
+function render(ui){
+  const [W,H]=dims();if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+  ctx.clearRect(0,0,W,H);ctx.imageSmoothingQuality='high';
+  if(S.bg==='color'||(!ui&&fmt==='jpg'&&!S.bgim&&S.bg==='image')){ctx.fillStyle=S.bg==='color'?S.bgcolor:'#ffffff';ctx.fillRect(0,0,W,H)}
+  if(S.bg==='image'&&S.bgim){const im=S.bgim,k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;ctx.drawImage(im,(W-w)/2,(H-h)/2,w,h)}
+  const pics=()=>{for(const o of S.imgs)ctx.drawImage(o.im,o.x,o.y,o.w,o.h)};
+  if(!S.imgTop)pics();
+  let over=false;tbox=null;
+  if(S.text.trim()){
+    const lh=S.size*S.lh,pad=S.pad,v=S.align[0],h=S.align[1];
+    ctx.font=fontStr();ctx.fillStyle=S.color;ctx.textBaseline='middle';ctx.textAlign=h==='l'?'left':h==='r'?'right':'center';
+    const lines=S.text.split(/\r\n|\r|\n/).flatMap(p=>wrapLines(p,Math.max(10,W-pad*2))),bh=lines.length*lh;
+    let y=v==='t'?pad:v==='b'?H-pad-bh:(H-bh)/2;const x=h==='l'?pad:h==='r'?W-pad:W/2;
+    let x0=W,x1=0;const y0=y;
+    for(const l of lines){const cy=y+lh/2;ctx.fillText(l,x,cy);
+      if(l.trim()){const m=ctx.measureText(l),a=x-m.actualBoundingBoxLeft,b=x+m.actualBoundingBoxRight;x0=Math.min(x0,a);x1=Math.max(x1,b);
+        if(a<-.5||b>W+.5||cy-m.actualBoundingBoxAscent<-.5||cy+m.actualBoundingBoxDescent>H+.5)over=true}
+      y+=lh}
+    tbox=[x0,y0,x1-x0,bh];
+  }
+  if(S.imgTop)pics();
+  if(!ui)return;
+  const q=px();
+  if(!S.text.trim()&&!S.imgs.length){const t='＋ 點這裡輸入題目';ctx.font=`700 ${16*q}px ${FB}`;ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(t).width+32*q,h=40*q;ctx.fillStyle='rgba(31,22,48,.82)';ctx.beginPath();ctx.roundRect((W-w)/2,(H-h)/2,w,h,h/2);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(t,W/2,H/2)}
+  const o=S.imgs[sel];
+  if(o){ctx.save();ctx.lineWidth=2.5*q;ctx.strokeStyle='#46178f';ctx.setLineDash([8*q,5*q]);ctx.strokeRect(o.x,o.y,o.w,o.h);ctx.setLineDash([]);
+    const [hx,hy]=hpos(o);ctx.fillStyle='#fff';ctx.lineWidth=4*q;ctx.beginPath();ctx.arc(hx,hy,10*q,0,7);ctx.fill();ctx.stroke();ctx.restore()}
+  cv.classList.toggle('over',over);$('warn').hidden=!over;
+}
+/* the corner handle stays reachable when the picture runs past the canvas */
+const hpos=o=>{const m=13*px();return[Math.max(m,Math.min(cv.width-m,o.x+o.w)),Math.max(m,Math.min(cv.height-m,o.y+o.h))]};
+let raf=0;
+function draw(save=true){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render(true)});if(save)schedCk()}
+function fontLoad(){if(document.fonts&&document.fonts.load)document.fonts.load(fontStr(),S.text||'文字').then(()=>draw(false),()=>{})}
 
-  let tt;
-  const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2000); };
+/* undo */
+const snap=()=>({...S,imgs:S.imgs.map(o=>({...o}))});
+const keyOf=s=>JSON.stringify({...s,bgim:s.bgim?s.bgim.src:0,imgs:s.imgs.map(o=>[o.id,o.x,o.y,o.w,o.h])});
+const HIST=[];let last=snap(),lastK=keyOf(last),ckT=0;
+function schedCk(){clearTimeout(ckT);ckT=setTimeout(checkpoint,350)}
+function checkpoint(){if(drag)return schedCk();clearTimeout(ckT);const s=snap(),k=keyOf(s);if(k!==lastK){HIST.push(last);if(HIST.length>60)HIST.shift();last=s;lastK=k}$('bUndo').disabled=!HIST.length}
+function undo(){checkpoint();const s=HIST.pop();if(!s)return;S={...s,imgs:s.imgs.map(o=>({...o}))};last=snap();lastK=keyOf(last);if(sel>=S.imgs.length)sel=-1;txt.value=S.text;sync();draw(false);$('bUndo').disabled=!HIST.length}
+$('bUndo').onclick=undo;
 
-  $('ttf').addEventListener('change', async e => {
-    const file = e.target.files[0]; if (!file) return;
-    try {
-      const fam = 'Custom-' + Date.now();
-      const face = new FontFace(fam, await file.arrayBuffer());
-      await face.load();
-      document.fonts.add(face);
-      FONTS.push({name: '自訂：' + file.name, fam});
-      fillFonts();
-      fontSel.value = FONTS.length - 1;
-      st.font = FONTS[FONTS.length - 1];
-      redraw();
-      toast('字體已套用');
-    } catch (err) { toast('這個字體檔無法讀取'); }
-    e.target.value = '';
-  });
+/* tabs: phones fold the sheet away when the active tab is tapped again */
+const mq=matchMedia('(max-width:900px)');
+function setTab(t){tab=t;document.body.dataset.tab=t;for(const b of $('tabs').children){b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-expanded',b.dataset.t===t)}$('panel').scrollTop=0;draw(false)}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(mq.matches&&b.dataset.t===tab?'':b.dataset.t)};
+mq.addEventListener('change',()=>{if(!tab)setTab('text')});
+const goSub=v=>{for(const b of $('sub').children)b.classList.toggle('on',b.dataset.s===v);document.querySelectorAll('[data-p]').forEach(p=>p.classList.toggle('off',p.dataset.p!==v));$('panel').scrollTop=0};
+$('sub').onclick=e=>{const b=e.target.closest('button');if(b)goSub(b.dataset.s)};goSub('font');
+const cvRO=new ResizeObserver(()=>draw(false));cvRO.observe($('cvWrap'));
+if(window.visualViewport){const vv=visualViewport,f=()=>{const kb=mq.matches&&document.activeElement===txt&&vv.scale<1.05&&innerHeight-vv.height>120;document.body.classList.toggle('kb',kb);if(kb){document.body.style.setProperty('--vh',vv.height+'px');scrollTo(0,0)}else document.body.style.removeProperty('--vh')};vv.addEventListener('resize',f);txt.addEventListener('blur',()=>setTimeout(f,50))}
 
-  $('bgfile').addEventListener('change', e => {
-    const file = e.target.files[0]; if (!file) return;
-    const url = URL.createObjectURL(file);
-    const im = new Image();
-    im.onload = () => { st.img = im; $('bgName').textContent = file.name; redraw(); };
-    im.onerror = () => toast('這張圖片無法讀取');
-    im.src = url;
-  });
+/* save menu */
+const menu=o=>{$('menu').hidden=!o;$('bMenu').setAttribute('aria-expanded',o)};
+$('bMenu').onclick=()=>menu($('menu').hidden);
+document.addEventListener('pointerdown',e=>{if(!$('menu').hidden&&!e.target.closest('.acts'))menu(false)});
 
-  const renderList = () => {
-    const box = $('imgs'); box.textContent = '';
-    imgs.slice().reverse().forEach((o) => {
-      const i = imgs.indexOf(o);
-      const row = document.createElement('div'); row.className = 'irow' + (i === sel ? ' on' : '');
-      const th = document.createElement('img'); th.src = o.url; th.alt = '';
-      const nm = document.createElement('span'); nm.textContent = o.name;
-      const up = document.createElement('button'); up.type = 'button'; up.title = '移到最上層'; up.setAttribute('aria-label', '移到最上層');
-      up.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
-      const del = document.createElement('button'); del.type = 'button'; del.title = '刪除'; del.setAttribute('aria-label', '刪除圖片');
-      del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>';
-      row.addEventListener('click', () => { sel = imgs.indexOf(o); renderList(); draw(); });
-      up.addEventListener('click', e => { e.stopPropagation(); const j = imgs.indexOf(o); imgs.splice(j, 1); imgs.push(o); sel = imgs.length - 1; renderList(); draw(); });
-      del.addEventListener('click', e => { e.stopPropagation(); removeImg(imgs.indexOf(o)); });
-      row.append(th, nm, up, del); box.appendChild(row);
-    });
-  };
-  const removeImg = i => { if (!imgs[i]) return; URL.revokeObjectURL(imgs[i].url); imgs.splice(i, 1); sel = -1; renderList(); draw(); };
+/* controls */
+$('ratio').innerHTML=Object.entries(RAT).map(([r,[w,h]])=>{const k=Math.min(30/w,22/h);return`<button data-v="${r}"><span class="ri"><i style="width:${Math.round(w*k)}px;height:${Math.round(h*k)}px"></i></span>${r}</button>`}).join('');
+$('align').innerHTML=['t','m','b'].flatMap(v=>['l','c','r'].map(h=>`<button data-v="${v}${h}" aria-label="${{t:'上',m:'中',b:'下'}[v]}${{l:'左',c:'中',r:'右'}[h]}"></button>`)).join('');
+const seg=(id,set)=>{$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);sync();draw()}};
+seg('ratio',v=>{const [a,b]=dims();S.ratio=v;const [W,H]=dims();for(const o of S.imgs){o.x=(o.x+o.w/2)*W/a-o.w/2;o.y=(o.y+o.h/2)*H/b-o.h/2}});
+seg('bg',v=>{S.bg=v});seg('align',v=>{S.align=v});seg('imgTop',v=>{S.imgTop=v==='1'});seg('fmt',v=>{fmt=v});
+$('bold').onclick=()=>{S.bold=!S.bold;sync();fontLoad();draw()};
+$('wrap').onclick=()=>{S.wrap=!S.wrap;sync();draw()};
+const FM={size:v=>v,lh:v=>v.toFixed(2),pad:v=>v};
+for(const k of['size','lh','pad'])$(k).oninput=e=>{S[k]=+e.target.value;$('o_'+k).textContent=FM[k](S[k]);draw()};
+const QC=[['#111314','黑'],['#ffffff','白'],['#e21b3c','紅'],['#1368ce','藍'],['#d89e00','黃'],['#26890c','綠'],['#46178f','紫']];
+document.querySelectorAll('.quick').forEach(q=>{const k=q.dataset.for;q.innerHTML=QC.map(([c,n])=>`<button style="--q:${c}" data-c="${c}" aria-label="${n}色" title="${n}"></button>`).join('');
+  q.onclick=e=>{const b=e.target.closest('button');if(b){S[k]=b.dataset.c;sync();draw()}};$(k).oninput=e=>{S[k]=e.target.value;sync();draw()}});
+txt.oninput=()=>{S.text=txt.value;draw();fontLoad()};
 
-  $('imgfile').addEventListener('change', e => {
-    const files = Array.from(e.target.files || []);
-    files.forEach(file => {
-      const url = URL.createObjectURL(file), im = new Image();
-      im.onload = () => {
-        const W = cv.width, H = cv.height, s = Math.min(W * 0.4 / im.width, H * 0.4 / im.height, 1);
-        const w = im.width * s, h = im.height * s, n = imgs.length % 6;
-        imgs.push({im, url, name: file.name, x: (W - w) / 2 + n * W * 0.03, y: (H - h) / 2 + n * H * 0.03, w, h, ar: im.width / im.height});
-        sel = imgs.length - 1; renderList(); draw();
-      };
-      im.onerror = () => { URL.revokeObjectURL(url); toast('有圖片無法讀取：' + file.name); };
-      im.src = url;
-    });
-    e.target.value = '';
-  });
-  $('imgTop').addEventListener('input', () => draw());
+function fontOpts(){const el=$('font');el.textContent='';FONTS.forEach((f,i)=>{const b=document.createElement('button'),t=document.createElement('b'),n=document.createElement('span');b.dataset.i=i;t.textContent='文字';t.style.fontFamily=`"${f[0]}",${FB}`;n.textContent=f[1];b.title=f[1].endsWith('*')?f[1].slice(0,-1)+'（電腦有安裝才會顯示）':f[1];b.append(t,n);el.append(b)});
+  const u=document.createElement('button');u.className='up';u.id='bFont';u.innerHTML='<b>＋</b><span>上傳字體</span>';el.append(u)}
+$('font').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='bFont'){$('fF').click();return}S.font=+b.dataset.i;sync();draw();fontLoad()};
+let fc=0;
+$('fF').onchange=async e=>{const fs=[...e.target.files];e.target.value='';let ok=0,bad=0;
+  for(const f of fs){try{const n='UserFont'+(++fc),ff=new FontFace(n,await f.arrayBuffer());await ff.load();document.fonts.add(ff);FONTS.push([n,f.name.replace(/\.[^.]+$/,'').slice(0,24)]);S.font=FONTS.length-1;ok++}catch(err){bad++}}
+  if(ok){fontOpts();sync();draw();toast(bad?`已加入字體，${bad} 個檔案讀不出來`:'已加入字體並套用')}else if(fs.length)toast('這個字體檔讀不出來，請換 TTF、OTF 或 WOFF 檔')};
 
-  const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
-  const onHandle = (x, y) => { const o = imgs[sel]; if (!o) return false; const k = hsize() * 2.6; return Math.hypot(x - o.x - o.w, y - o.y - o.h) <= k; };
-  const hit = (x, y) => { for (let i = imgs.length - 1; i >= 0; i--) { const o = imgs[i]; if (x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h) return i; } return -1; };
-  let drag = null;
-  cv.addEventListener('pointerdown', e => {
-    const [x, y] = pt(e);
-    if (onHandle(x, y)) { const o = imgs[sel]; drag = {mode: 'size', dx: o.x + o.w - x}; }
-    else {
-      const i = hit(x, y);
-      if (i !== sel) { sel = i; renderList(); }
-      if (i >= 0) { const o = imgs[i]; drag = {mode: 'move', dx: x - o.x, dy: y - o.y}; }
-      else drag = null;
-    }
-    if (drag) { cv.setPointerCapture(e.pointerId); e.preventDefault(); }
-    draw();
-  });
-  cv.addEventListener('pointermove', e => {
-    const [x, y] = pt(e);
-    if (!drag) { cv.style.cursor = onHandle(x, y) ? 'nwse-resize' : hit(x, y) >= 0 ? 'move' : 'default'; return; }
-    const o = imgs[sel]; if (!o) return;
-    if (drag.mode === 'move') { o.x = x - drag.dx; o.y = y - drag.dy; }
-    else { const w = Math.max(20, x + drag.dx - o.x); o.w = w; o.h = w / o.ar; }
-    draw();
-  });
-  const endDrag = () => { drag = null; };
-  cv.addEventListener('pointerup', endDrag);
-  cv.addEventListener('pointercancel', endDrag);
-  document.addEventListener('keydown', e => {
-    if ((e.key === 'Delete' || e.key === 'Backspace') && sel >= 0 && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) { e.preventDefault(); removeImg(sel); }
-  });
-  window.addEventListener('resize', () => draw());
+function sync(){
+  for(const [id,v]of[['ratio',S.ratio],['bg',S.bg],['align',S.align],['imgTop',S.imgTop?'1':'0'],['fmt',fmt]])for(const b of $(id).children){const on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+  for(const b of $('font').children)b.classList.toggle('on',b.dataset.i===String(S.font));
+  for(const k of['bold','wrap']){$(k).classList.toggle('on',S[k]);$(k).setAttribute('aria-pressed',S[k])}
+  for(const k of['size','lh','pad']){$(k).value=S[k];$('o_'+k).textContent=FM[k](S[k])}
+  document.querySelectorAll('.quick').forEach(q=>{const v=S[q.dataset.for];$(q.dataset.for).value=v;for(const b of q.children)b.classList.toggle('on',b.dataset.c===v)});
+  $('bgColorRow').hidden=S.bg!=='color';$('bgImgRow').hidden=S.bg!=='image';$('bgName').textContent=S.bgname||'尚未選擇';
+  const [W,H]=dims();$('note').textContent=`輸出尺寸 ${W}×${H} px`+(S.bg==='transparent'?'。透明背景一律存成 PNG。':'');
+  const el=$('thumbs');el.textContent='';
+  S.imgs.forEach((o,i)=>{const b=document.createElement('button');b.className=i===sel?'on':'';b.title=o.name;b.setAttribute('aria-label','選取圖片 '+o.name);b.style.backgroundImage=`url("${o.im.src}")`;b.onclick=()=>{sel=i;sync();draw(false)};el.append(b)});
+  $('noImg').hidden=!!S.imgs.length;$('imgOpt').hidden=!S.imgs.length;
+  const o=S.imgs[sel];for(const id of['iw','iMid','iTop','iDel'])$(id).disabled=!o;syncW();
+}
+function syncW(){const o=S.imgs[sel];$('o_iw').textContent=o?Math.round(o.w/cv.width*100)+'%':'';if(o)$('iw').value=o.w/cv.width*100}
 
-  $('clear').addEventListener('click', () => { txt.value = ''; while (imgs.length) URL.revokeObjectURL(imgs.pop().url); sel = -1; renderList(); redraw(); txt.focus(); });
+/* pictures */
+const loadImg=f=>new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>res(im);im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u});
+let iid=0;
+async function addImgs(list){
+  const fs=[...list].filter(f=>/^image\//.test(f.type));if(!fs.length){toast('請選擇圖片檔');return}let bad=0;
+  for(const f of fs){try{const im=await loadImg(f),[W,H]=dims(),k=Math.min(W*.4/im.naturalWidth,H*.4/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k,n=S.imgs.length%6;
+    S.imgs.push({id:++iid,im,name:f.name,x:(W-w)/2+n*W*.03,y:(H-h)/2+n*H*.03,w,h});sel=S.imgs.length-1}catch(e){bad++}}
+  if(bad)toast(`有 ${bad} 個檔案讀不出來，請換一張圖片`);
+  if(bad<fs.length)setTab('img');sync();draw();
+}
+$('bPick').onclick=()=>$('fI').click();$('fI').onchange=e=>{addImgs(e.target.files);e.target.value=''};
+$('bBg').onclick=()=>$('fB').click();
+$('fB').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{S.bgim=await loadImg(f);S.bgname=f.name;sync();draw()}catch(err){toast('這張圖片讀不出來，請換一張')}};
+const scaleTo=(o,w)=>{w=Math.max(30,Math.min(cv.width*3,w));const k=w/o.w,cx=o.x+o.w/2,cy=o.y+o.h/2;o.w=w;o.h*=k;o.x=cx-o.w/2;o.y=cy-o.h/2};
+$('iw').oninput=e=>{const o=S.imgs[sel];if(!o)return;scaleTo(o,cv.width*e.target.value/100);$('o_iw').textContent=e.target.value+'%';draw()};
+$('iMid').onclick=()=>{const o=S.imgs[sel];o.x=(cv.width-o.w)/2;o.y=(cv.height-o.h)/2;draw()};
+$('iTop').onclick=()=>{S.imgs.push(...S.imgs.splice(sel,1));sel=S.imgs.length-1;sync();draw()};
+const del=()=>{if(!S.imgs[sel])return;S.imgs.splice(sel,1);sel=-1;sync();draw()};$('iDel').onclick=del;
+$('bClear').onclick=()=>{S.text=txt.value='';S.imgs=[];sel=-1;sync();draw();toast('已清空，按復原可以救回來')};
+const wrapEl=$('cvWrap');
+wrapEl.addEventListener('dragover',e=>{e.preventDefault();wrapEl.classList.add('drop')});
+wrapEl.addEventListener('dragleave',()=>wrapEl.classList.remove('drop'));
+wrapEl.addEventListener('drop',e=>{e.preventDefault();wrapEl.classList.remove('drop');addImgs(e.dataTransfer.files)});
 
-  const dlP = window.claude && window.claude.use ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
-  const fallback = blob => {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = '題目圖片.png';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  };
-  $('dl').addEventListener('click', () => {
-    draw(false);
-    cv.toBlob(async blob => {
-      draw();
-      if (!blob) { toast('圖片產生失敗'); return; }
-      const dl = await dlP;
-      if (!dl) { fallback(blob); return; }
-      try { await dl.save({filename: '題目圖片.png', data: blob}); toast('已下載'); }
-      catch (err) { toast(err && err.code === 'declined' ? '已取消下載' : '這個畫面無法下載，請在瀏覽器開啟'); }
-    }, 'image/png');
-  });
+/* canvas: drag to move, corner to resize, two fingers to pinch */
+const P=new Map();let tap='';
+const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+const onH=(x,y)=>{const o=S.imgs[sel];if(!o)return false;const [a,b]=hpos(o);return Math.hypot(x-a,y-b)<=24*px()};
+const hit=(x,y)=>{for(let i=S.imgs.length-1;i>=0;i--){const o=S.imgs[i];if(x>=o.x&&x<=o.x+o.w&&y>=o.y&&y<=o.y+o.h)return i}return-1};
+const gap=()=>{const [a,b]=[...P.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
+cv.addEventListener('pointerdown',e=>{
+  if(!P.size)checkpoint();const [x,y]=pt(e);P.set(e.pointerId,[x,y]);cv.setPointerCapture(e.pointerId);
+  if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();
+  if(P.size===2){tap='';if(S.imgs[sel])drag={m:'pinch',d:gap(),w:S.imgs[sel].w};return}
+  if(P.size>2)return;
+  tap='';
+  if(onH(x,y)){const o=S.imgs[sel];drag={m:'size',px:x,w:o.w,py:y,r:o.h/o.w};return}
+  const i=hit(x,y),was=sel;sel=i;if(was!==i)sync();
+  if(i>=0){const o=S.imgs[i];drag={m:'move',dx:x-o.x,dy:y-o.y,x,y,go:false};tap='img'}
+  else{drag=null;tap=!S.text.trim()||(tbox&&x>=tbox[0]&&x<=tbox[0]+tbox[2]&&y>=tbox[1]&&y<=tbox[1]+tbox[3])?'text':''}
+  draw(false)});
+cv.addEventListener('pointermove',e=>{
+  const [x,y]=pt(e);
+  if(!P.has(e.pointerId)){cv.style.cursor=onH(x,y)?'nwse-resize':hit(x,y)>=0?'move':'default';return}
+  P.set(e.pointerId,[x,y]);const o=S.imgs[sel];if(!drag||!o)return;
+  if(drag.m==='pinch'){if(P.size===2)scaleTo(o,drag.w*gap()/drag.d)}
+  else if(drag.m==='size'){const dw=((x-drag.px)+(y-drag.py)*drag.r)/(1+drag.r*drag.r);o.w=Math.max(30,drag.w+dw);o.h=o.w*drag.r}
+  else{if(!drag.go){if(Math.hypot(x-drag.x,y-drag.y)<5*px())return;drag.go=true;tap=''}o.x=x-drag.dx;o.y=y-drag.dy}
+  syncW();draw(false)});
+const up=e=>{if(!P.delete(e.pointerId))return;if(e.type!=='pointerup')tap='';drag=null;draw()};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('click',()=>{const t=tap;tap='';if(t==='img')setTab('img');else if(t==='text'){setTab('text');txt.focus()}});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')menu(false);
+  const t=e.target,typing=t.tagName==='TEXTAREA';
+  if((e.key==='Delete'||e.key==='Backspace')&&!typing&&t.tagName!=='INPUT'&&sel>=0){e.preventDefault();del()}
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!typing){e.preventDefault();undo()}});
 
-  try {
-    const passed = localStorage.getItem('qimg-text');
-    if (passed !== null) { txt.value = passed; localStorage.removeItem('qimg-text'); }
-  } catch (e) {}
-  redraw();
+/* download */
+const hasClaude=!!(window.claude&&typeof window.claude.use==='function');
+const dlP=hasClaude?Promise.resolve(window.claude.use('downloads')).catch(()=>null):Promise.resolve(null);
+$('bSave').onclick=async()=>{menu(false);
+  if(!S.text.trim()&&!S.imgs.length&&!(S.bg==='image'&&S.bgim)){toast('還沒有文字或圖片');return}
+  const png=fmt==='png'||S.bg==='transparent';render(false);
+  const blob=await new Promise(r=>{cv.toBlob(r,png?'image/png':'image/jpeg',.92);render(true)});
+  if(!blob){toast('圖片產生失敗，請再試一次');return}
+  const name='題目圖片'+(png?'.png':'.jpg'),dl=await dlP;
+  if(dl){try{await dl.save({filename:name,data:blob});toast('已下載：'+name)}catch(err){toast(err&&err.code==='declined'?'已取消下載':'下載沒有成功，請在瀏覽器開啟此頁再試一次')}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+let tm=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tm);tm=setTimeout(()=>t.classList.remove('show'),2600)}
+
+/* text handed over in the link (字數計算機 → 做成圖片); stays in the browser, then leaves the address bar */
+if(location.hash.startsWith('#t=')){try{S.text=txt.value=decodeURIComponent(location.hash.slice(3))}catch(e){}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}else txt.value='';
+fontOpts();setTab('text');sync();draw();fontLoad();
+if(document.fonts){document.fonts.ready.then(()=>draw(false));document.fonts.addEventListener('loadingdone',()=>draw(false))}
 }
 </script>
 </body>
